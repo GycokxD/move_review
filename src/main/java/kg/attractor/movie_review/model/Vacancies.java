@@ -1,7 +1,11 @@
 package kg.attractor.movie_review.model;
 
+
+import lombok.Data;
+
 import java.security.Timestamp;
 
+@Data
 public class Vacancies {
     private int id;
     private String name;

@@ -1,5 +1,8 @@
 package kg.attractor.movie_review.model;
 
+import lombok.Data;
+
+@Data
 public class Work_experience_info {
     private int id;
     private int resume_id;

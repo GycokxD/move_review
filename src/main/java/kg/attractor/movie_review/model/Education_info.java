@@ -1,7 +1,10 @@
 package kg.attractor.movie_review.model;
 
+import lombok.Data;
+
 import java.util.Date;
 
+@Data
 public class Education_info {
     private int id;
     private int resume_id;
