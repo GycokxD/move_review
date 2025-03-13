@@ -1,10 +1,10 @@
-package kg.attractor.move_review;
+package kg.attractor.movie_review;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class MoveReviewApplicationTests {
+class MovieReviewApplicationTests {
 
     @Test
     void contextLoads() {

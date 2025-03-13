@@ -1,13 +1,13 @@
-package kg.attractor.move_review;
+package kg.attractor.movie_review;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class MoveReviewApplication {
+public class MovieReviewApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(MoveReviewApplication.class, args);
+        SpringApplication.run(MovieReviewApplication.class, args);
     }
 
 }
