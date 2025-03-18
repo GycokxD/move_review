@@ -31,6 +31,4 @@ public class MovieController {
         movieService.createMovie(movieDto);
         return ResponseEntity.ok().build();
     }
-
-
 }

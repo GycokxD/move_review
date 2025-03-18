@@ -7,10 +7,10 @@ import java.util.Date;
 @Data
 public class Education_info {
     private int id;
-    private int resume_id;
+    private int resumeId;
     private String institution;
     private String program;
-    private Date start_date;
-    private Date end_date;
+    private Date startDate;
+    private Date endDate;
     private String degree;
 }

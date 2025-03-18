@@ -5,7 +5,7 @@ import lombok.Data;
 import java.security.Timestamp;
 
 @Data
-public class Messages {
+public class Message {
     private int id;
     private int responded_applicants;
     private String content;
