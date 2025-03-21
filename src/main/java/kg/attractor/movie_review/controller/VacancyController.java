@@ -1,12 +1,19 @@
 package kg.attractor.movie_review.controller;
 
+import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.Vacancy;
+import kg.attractor.movie_review.service.VacancyService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("vacancies")
+@RequiredArgsConstructor
 public class VacancyController {
+    private final VacancyService vacancyService;
 
     @PostMapping()
     public HttpStatus createVacancy(@RequestBody Vacancy vacancy) {
@@ -26,22 +33,30 @@ public class VacancyController {
         return HttpStatus.OK;
     }
 
-    @GetMapping
-    public HttpStatus getVacancies() {
-        //TODO доработать реализацию возврата всех вакансий
-        return HttpStatus.OK;
-    }
-
-    @GetMapping("{vacancyId}/applicants")
-    public HttpStatus getApplicants(@PathVariable("vacancyId") String vacancyID) {
-        //TODO по айди вакансии доставать откликнувшихся соискателей
-        return HttpStatus.OK;
-    }
-
     @GetMapping("active")
     public HttpStatus getActiveVacancies() {
         //TODO showing all vacancies
         return HttpStatus.OK;
+    }
+
+    @GetMapping
+    public List<Vacancy> getAllVacancies() {
+        return vacancyService.getAllVacancies();
+    }
+
+    @GetMapping("by-category/{categoryId}")
+    public List<Vacancy> getVacanciesByCategory(@PathVariable int categoryId) {
+        return vacancyService.getVacanciesByCategory(categoryId);
+    }
+
+    @GetMapping("by-user/{userId}")
+    public List<Vacancy> getVacanciesByUserId(@PathVariable int userId) {
+        return vacancyService.getVacanciesByUserId(userId);
+    }
+
+    @GetMapping("{vacancyId}/applicants")
+    public List<RespondedApplicant> getRespondedApplicants(@PathVariable int vacancyId) {
+        return vacancyService.getRespondedApplicantsByVacancyId(vacancyId);
     }
 
 }
