@@ -97,9 +97,4 @@ public class UserDao {
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, email);
         return count != null && count > 0;
     }
-
-    public List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId) {
-        String sql = "SELECT * FROM responded_applicants WHERE vacancy_id = ?";
-        return jdbcTemplate.query(sql, new RespondedApplicantMapper(), vacancyId);
-    }
 }
