@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.service;
 
+import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.model.User;
 
 import java.util.List;
@@ -11,5 +12,11 @@ public interface UserService {
 
     User getUserByEmail(String email);
 
-    List<User> getUserList();
+    List<UserDto> getUsers();
+
+    int createUserAndReturnId(UserDto userDto);
+
+    void addUser(UserDto userDto);
+
+    UserDto getUserById(int id);
 }

@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.controller;
 
+import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -30,11 +31,27 @@ public class UserController {
         return HttpStatus.OK;
     }
 
-    @GetMapping()
-    public List<User> getUsers() {
-        //TODO Users DTO
-        return userService.getUserList();
+    @GetMapping
+    public List<UserDto> getUsers() {
+        return userService.getUsers();
     }
+
+    @GetMapping("{id}")
+    public UserDto getUserById(@PathVariable int id) {
+        return userService.getUserById(id);
+    }
+
+    @PostMapping
+    public HttpStatus createUser(@RequestBody UserDto userDto) {
+        userService.addUser(userDto);
+        return HttpStatus.OK;
+    }
+
+    @PostMapping("withId")
+    public int createAndReturnId(@RequestBody UserDto userDto) {
+        return userService.createUserAndReturnId(userDto);
+    }
+
 
     @GetMapping("{email}")
     public User getUserByEmail(@PathVariable("email") String email) {

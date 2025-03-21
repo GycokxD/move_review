@@ -1,10 +1,10 @@
 package kg.attractor.movie_review.model;
 
-import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
-@Builder
+@Setter
+@Getter
 public class User {
     private int id;
     private String name;

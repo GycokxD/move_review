@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.Date;
 
 @Data
-public class Education_info {
+public class EducationInfo {
     private int id;
     private int resumeId;
     private String institution;

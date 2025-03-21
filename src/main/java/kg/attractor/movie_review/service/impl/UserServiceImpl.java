@@ -1,25 +1,26 @@
 package kg.attractor.movie_review.service.impl;
 
+import kg.attractor.movie_review.dao.UserDao;
+import kg.attractor.movie_review.dto.UserDto;
+import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.service.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private List<User> userList = new ArrayList<>(); //TODO необходимо доработать импорт пользователей из БД или т.п
+    private final UserDao userDao;
 
 
     @Override
     public void register(String email, String password, String accountType) {
         //TODO реализовать логику регистрации
-        userList.add(User.builder()
-                        .email(email)
-                        .password(password)
-                        .accountType(accountType)
-                .build());
     }
     @Override
     public void login(String email, String password) {
@@ -37,9 +38,48 @@ public class UserServiceImpl implements UserService {
 //                .findFirst()
 //                .orElseThrow();
     }
+
     @Override
-    public List<User> getUserList() {
-        return List.of();
+    public List<UserDto> getUsers() {
+        List<User> list = userDao.getUsers();
+        return list.stream()
+                .map(e -> UserDto.builder()
+                        .id(e.getId())
+                        .name(e.getName())
+                        .password(e.getPassword())
+                        .build())
+                .toList();
+    }
+
+    @Override
+    public UserDto getUserById(int id) {
+        User user = userDao.getUserById(id)
+                .orElseThrow(UserNotFoundException::new);
+        return UserDto.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .password(user.getPassword())
+                .build();
+    }
+
+    @Override
+    public void addUser(UserDto userDto) {
+        User user = new User();
+        user.setId(userDto.getId());
+        user.setName(userDto.getName());
+        user.setPassword(userDto.getPassword());
+
+        userDao.create(user);
+    }
+
+    @Override
+    public int createUserAndReturnId(UserDto userDto) {
+        User user = new User();
+        user.setId(userDto.getId());
+        user.setName(userDto.getName());
+        user.setPassword(userDto.getPassword());
+
+        return userDao.createAndReturnId(user);
     }
 
 }

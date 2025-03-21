@@ -3,7 +3,7 @@ package kg.attractor.movie_review.model;
 
 import lombok.Data;
 
-import java.security.Timestamp;
+import java.time.LocalDateTime;
 
 @Data
 public class Vacancy {
@@ -16,6 +16,6 @@ public class Vacancy {
     private int expTo;
     private boolean isActive;
     private int authorId;
-    private Timestamp createdDate;
-    private Timestamp updatedTime;
+    private LocalDateTime createdDate;
+    private LocalDateTime updatedTime;
 }

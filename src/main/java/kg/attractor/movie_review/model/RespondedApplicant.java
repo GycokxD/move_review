@@ -3,9 +3,9 @@ package kg.attractor.movie_review.model;
 import lombok.Data;
 
 @Data
-public class Contacts_info {
+public class RespondedApplicant {
     private int id;
-    private int typeId;
     private int resumeId;
-    private String value;
+    private int vacancyId;
+    private boolean confirmation;
 }
