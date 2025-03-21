@@ -46,7 +46,7 @@ public class UserDao {
         namedParameterJdbcTemplate.update(
                 sql,
                 new MapSqlParameterSource()
-                        .addValue("name", user.getUserName())
+                        .addValue("name", user.getName())
                         .addValue("password", user.getPassword())
         );
     }
@@ -58,7 +58,7 @@ public class UserDao {
         jdbcTemplate.update(
                 con -> {
                     PreparedStatement ps = con.prepareStatement(sql, new String[]{"id"});
-                    ps.setString(1, user.getUserName());
+                    ps.setString(1, user.getName());
                     ps.setString(2, user.getPassword());
                     return ps;
                 }, keyHolder
