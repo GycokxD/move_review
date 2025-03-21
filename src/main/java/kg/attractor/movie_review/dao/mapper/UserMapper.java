@@ -13,6 +13,12 @@ public class UserMapper implements RowMapper<User> {
         user.setId(rs.getInt("id"));
         user.setName(rs.getString("name"));
         user.setPassword(rs.getString("password"));
+        user.setEmail(rs.getString("email"));
+        user.setAge(rs.getInt("age"));
+        user.setSurname(rs.getString("surname"));
+        user.setAvatar(rs.getString("avatar"));
+        user.setAccountType(rs.getString("account_type"));
+        user.setPhoneNumber(rs.getString("phone_number"));
         return user;
     }
 }

@@ -14,7 +14,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-    private List<User> userList = new ArrayList<>(); //TODO необходимо доработать импорт пользователей из БД или т.п
+    private List<User> userList = new ArrayList<>();
     private final UserDao userDao;
 
 
