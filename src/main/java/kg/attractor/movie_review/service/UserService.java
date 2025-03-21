@@ -21,4 +21,8 @@ public interface UserService {
     UserDto getUserById(int id);
 
     List<UserDto> getUsersByName(String name);
+
+    UserDto getUserByPhoneNumber(String phoneNumber);
+
+    boolean userExists(String email);
 }

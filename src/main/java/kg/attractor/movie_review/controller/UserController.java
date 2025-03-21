@@ -59,7 +59,7 @@ public class UserController {
         return null;
     }
 
-    @GetMapping("/by-name")
+    @GetMapping("by-name")
     public List<UserDto> getUsersByName(@RequestParam String name) {
         return userService.getUsersByName(name);
     }

@@ -52,6 +52,16 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public UserDto getUserByPhoneNumber(String phoneNumber) {
+        return null;
+    }
+
+    @Override
+    public boolean userExists(String email) {
+        return false;
+    }
+
+    @Override
     public List<UserDto> getUsers() {
         List<User> list = userDao.getUsers();
         return list.stream()
