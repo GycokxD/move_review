@@ -39,10 +39,16 @@ public class UserServiceImpl implements UserService {
     public List<UserDto> getUsersByName(String name) {
         List<User> users = userDao.getUsersByName(name);
         return users.stream()
-                .map(user -> UserDto.builder()
-                        .id(user.getId())
-                        .name(user.getName())
-                        .email(user.getEmail())
+                .map(e -> UserDto.builder()
+                        .id(e.getId())
+                        .name(e.getName())
+                        .surname(e.getSurname())
+                        .age(e.getAge())
+                        .email(e.getEmail())
+                        .password(e.getPassword())
+                        .phoneNumber(e.getPhoneNumber())
+                        .avatar(e.getAvatar())
+                        .accountType(e.getAccountType())
                         .build())
                 .toList();
     }
@@ -61,7 +67,13 @@ public class UserServiceImpl implements UserService {
                 .map(e -> UserDto.builder()
                         .id(e.getId())
                         .name(e.getName())
+                        .surname(e.getSurname())
+                        .age(e.getAge())
+                        .email(e.getEmail())
                         .password(e.getPassword())
+                        .phoneNumber(e.getPhoneNumber())
+                        .avatar(e.getAvatar())
+                        .accountType(e.getAccountType())
                         .build())
                 .toList();
     }
@@ -73,7 +85,13 @@ public class UserServiceImpl implements UserService {
         return UserDto.builder()
                 .id(user.getId())
                 .name(user.getName())
+                .surname(user.getSurname())
+                .age(user.getAge())
+                .email(user.getEmail())
                 .password(user.getPassword())
+                .phoneNumber(user.getPhoneNumber())
+                .avatar(user.getAvatar())
+                .accountType(user.getAccountType())
                 .build();
     }
 
