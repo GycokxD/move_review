@@ -1,6 +1,8 @@
 package kg.attractor.movie_review.dao;
 
+import kg.attractor.movie_review.dao.mapper.RespondedApplicantMapper;
 import kg.attractor.movie_review.dao.mapper.UserMapper;
+import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.support.DataAccessUtils;
@@ -94,5 +96,10 @@ public class UserDao {
         String sql = "SELECT COUNT(*) FROM users WHERE email = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, email);
         return count != null && count > 0;
+    }
+
+    public List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId) {
+        String sql = "SELECT * FROM responded_applicants WHERE vacancy_id = ?";
+        return jdbcTemplate.query(sql, new RespondedApplicantMapper(), vacancyId);
     }
 }
