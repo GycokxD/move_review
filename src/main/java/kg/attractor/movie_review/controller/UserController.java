@@ -53,10 +53,9 @@ public class UserController {
     }
 
 
-    @GetMapping("{email}")
-    public User getUserByEmail(@PathVariable("email") String email) {
-        //TODO searching by mail
-        return null;
+    @GetMapping("/by-email")
+    public UserDto getUserByEmail(@RequestParam String email) {
+        return userService.getUserByEmail(email);
     }
 
     @GetMapping("by-name")
@@ -64,4 +63,8 @@ public class UserController {
         return userService.getUsersByName(name);
     }
 
+    @GetMapping("/by-phone")
+    public UserDto getUserByPhoneNumber(@RequestParam String phoneNumber) {
+        return userService.getUserByPhoneNumber(phoneNumber);
+    }
 }

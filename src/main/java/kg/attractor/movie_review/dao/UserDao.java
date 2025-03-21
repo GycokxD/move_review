@@ -4,6 +4,7 @@ import kg.attractor.movie_review.dao.mapper.UserMapper;
 import kg.attractor.movie_review.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.support.DataAccessUtils;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -66,25 +67,32 @@ public class UserDao {
         return Objects.requireNonNull(keyHolder.getKey()).intValue();
     }
 
-    public Optional<User> getUserByEmail(String email) {
-        String sql = "select * from users where email = ?";
-        return Optional.ofNullable(
-                DataAccessUtils.singleResult(
-                        jdbcTemplate.query(sql, new UserMapper(), email)
-                ));
+    public User getUserByEmail(String email) {
+        String sql = "SELECT * FROM users WHERE email = ?";
+        if (haveUserInSystem(email)) {
+            return jdbcTemplate.queryForObject(sql, new BeanPropertyRowMapper<>(User .class), email);
+        } else {
+            return null;
+        }
     }
 
     public List<User> getUsersByName(String name) {
-        String sql = "select * from users where name like ?";
+        String sql = "SELECT * FROM users WHERE name LIKE ?";
         return jdbcTemplate.query(sql, new UserMapper(), "%" + name + "%");
     }
 
     public Optional<User> getUserByPhoneNumber(String phoneNumber) {
-        String sql = "select * from users where phone_number = ?";
+        String sql = "SELECT * FROM users WHERE phone_number = ?";
         return Optional.ofNullable(
                 DataAccessUtils.singleResult(
                         jdbcTemplate.query(sql, new UserMapper(), phoneNumber)
                 )
         );
+    }
+
+    private boolean haveUserInSystem(String email) {
+        String sql = "SELECT COUNT(*) FROM users WHERE email = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, email);
+        return count != null && count > 0;
     }
 }

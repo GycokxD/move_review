@@ -10,7 +10,7 @@ public interface UserService {
 
     void login(String email, String password);
 
-    User getUserByEmail(String email);
+    UserDto getUserByEmail(String email);
 
     List<UserDto> getUsers();
 
@@ -23,6 +23,4 @@ public interface UserService {
     List<UserDto> getUsersByName(String name);
 
     UserDto getUserByPhoneNumber(String phoneNumber);
-
-    boolean userExists(String email);
 }

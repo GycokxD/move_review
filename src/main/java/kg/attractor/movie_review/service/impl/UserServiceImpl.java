@@ -28,15 +28,17 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    //TODO доработать методы ниже когда будет доработан импорт пользователей из БД
     @Override
-    public User getUserByEmail(String email) {
-
-        return null;
-//        return userList.stream()
-//                .filter(e -> e.getEmail() == email)
-//                .findFirst()
-//                .orElseThrow();
+    public UserDto getUserByEmail(String email) {
+        User user = userDao.getUserByEmail(email);
+        if (user == null) {
+            throw new UserNotFoundException();
+        }
+        return UserDto.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .build();
     }
 
     @Override
@@ -53,12 +55,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto getUserByPhoneNumber(String phoneNumber) {
-        return null;
-    }
-
-    @Override
-    public boolean userExists(String email) {
-        return false;
+        User user = userDao.getUserByPhoneNumber(phoneNumber)
+                .orElseThrow(UserNotFoundException::new);
+        return UserDto.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .build();
     }
 
     @Override
