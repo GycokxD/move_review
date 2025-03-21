@@ -130,3 +130,47 @@ create table if not exists work_experience_info
     responsibilities varchar(255) NOT NULL,
     foreign key (resume_id) references resumes (id)
 );
+
+insert into users (name, surname, age, email, password, phone_number, avatar, account_type)
+values
+    ('Иван', 'Иванов', 25, 'ivan@example.com', 'password123', '+77771234567', 'ivan_avatar.jpg', 'applicant'),
+    ('Петр', 'Петров', 30, 'petr@example.com', 'password456', '+77777654321', 'petr_avatar.jpg', 'employer');
+
+insert into categories (name, parent_id)
+values
+    ('IT', NULL),
+    ('Разработка', 1),
+    ('Дизайн', NULL);
+
+insert into resumes (applicant_id, name, category_id, salary, is_active, created_date, update_time)
+values
+    (1, 'Java Developer', 2, 150000, true, '2024-01-01 10:00:00', '2024-01-01 10:00:00'),
+    (1, 'Frontend Developer', 2, 120000, true, '2024-01-02 11:00:00', '2024-01-02 11:00:00');
+
+insert into vacancies (name, description, category_id, salary, exp_from, exp_to, is_active, author_id, created_date, update_time)
+values
+    ('Java Developer', 'Ищем Java разработчика с опытом от 3 лет.', 2, 200000, 3, 5, true, 2, '2024-01-03 12:00:00', '2024-01-03 12:00:00'),
+    ('UI/UX Designer', 'Ищем дизайнера с опытом от 2 лет.', 3, 150000, 2, 4, true, 2, '2024-01-04 13:00:00', '2024-01-04 13:00:00');
+
+insert into responded_applicants (resume_id, vacancy_id, confirmation)
+values
+    (1, 1, true),
+    (2, 2, false);
+
+insert into contact_types (type)
+values
+    ('Email'),
+    ('Телефон');
+
+insert into contacts_info (type_id, resume_id, contact_value)
+values
+    (1, 1, 'ivan@example.com'),
+    (2, 1, '+77771234567');
+
+insert into education_info (resume_id, institution, program, start_date, end_date, degree)
+values
+    (1, 'КГУ', 'Компьютерные науки', '2015-09-01', '2019-06-30', 'Бакалавр');
+
+insert into work_experience_info (resume_id, years, company_name, position, responsibilities)
+values
+    (1, 3, 'Tech Corp', 'Java Developer', 'Разработка backend-систем.');
