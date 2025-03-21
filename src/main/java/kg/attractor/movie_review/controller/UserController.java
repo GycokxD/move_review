@@ -53,18 +53,18 @@ public class UserController {
     }
 
 
-    @GetMapping("/by-email")
-    public UserDto getUserByEmail(@RequestParam String email) {
+    @GetMapping("by-email/{email}")
+    public UserDto getUserByEmail(@PathVariable String email) {
         return userService.getUserByEmail(email);
+    }
+
+    @GetMapping("by-phone/{phoneNumber}")
+    public UserDto getUserByPhoneNumber(@PathVariable String phoneNumber) {
+        return userService.getUserByPhoneNumber(phoneNumber);
     }
 
     @GetMapping("by-name")
     public List<UserDto> getUsersByName(@RequestParam String name) {
         return userService.getUsersByName(name);
-    }
-
-    @GetMapping("/by-phone")
-    public UserDto getUserByPhoneNumber(@RequestParam String phoneNumber) {
-        return userService.getUserByPhoneNumber(phoneNumber);
     }
 }

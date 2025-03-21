@@ -30,15 +30,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto getUserByEmail(String email) {
-        User user = userDao.getUserByEmail(email);
-        if (user == null) {
-            throw new UserNotFoundException();
-        }
-        return UserDto.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .email(user.getEmail())
-                .build();
+        User user = userDao.getUserByEmail(email)
+                .orElseThrow(UserNotFoundException::new);
+        return convertToDto(user);
     }
 
     @Override
@@ -57,11 +51,7 @@ public class UserServiceImpl implements UserService {
     public UserDto getUserByPhoneNumber(String phoneNumber) {
         User user = userDao.getUserByPhoneNumber(phoneNumber)
                 .orElseThrow(UserNotFoundException::new);
-        return UserDto.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .email(user.getEmail())
-                .build();
+        return convertToDto(user);
     }
 
     @Override
@@ -105,6 +95,19 @@ public class UserServiceImpl implements UserService {
         user.setPassword(userDto.getPassword());
 
         return userDao.createAndReturnId(user);
+    }
+
+    private UserDto convertToDto(User user) {
+        return UserDto.builder()
+                .id(user.getId())
+                .name(user.getName())
+                .surname(user.getSurname())
+                .age(user.getAge())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .avatar(user.getAvatar())
+                .accountType(user.getAccountType())
+                .build();
     }
 
 }

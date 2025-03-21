@@ -132,8 +132,8 @@ create table if not exists work_experience_info
 
 INSERT INTO users (name, surname, age, email, password, phone_number, avatar, account_type)
 VALUES
-    ('Иван', 'Иванов', 25, 'ivan@example.com', 'password123',  '+77771234567', 'ivan_avatar.jpg', 'applicant'),
-    ('Петр', 'Петров', 30, 'petr@example.com', 'password456',  '+77771234567', 'petr_avatar.jpg', 'employer');
+    ('Иван', 'Иванов', 25, 'ivan@example.com', 'password123',  '77771234567', 'ivan_avatar.jpg', 'applicant'),
+    ('Петр', 'Петров', 30, 'petr@example.com', 'password456',  '77771234567', 'petr_avatar.jpg', 'employer');
 
 INSERT INTO contact_types (type)
 VALUES
