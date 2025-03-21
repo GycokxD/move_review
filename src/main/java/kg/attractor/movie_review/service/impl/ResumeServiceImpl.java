@@ -1,6 +1,7 @@
 package kg.attractor.movie_review.service.impl;
 
 import kg.attractor.movie_review.dao.ResumeDao;
+import kg.attractor.movie_review.exceptions.ResumeNotFoundException;
 import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.service.ResumeService;
 import lombok.RequiredArgsConstructor;
@@ -15,11 +16,19 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public List<Resume> getResumesByCategory(int categoryId) {
-        return resumeDao.getResumesByCategory(categoryId);
+        List<Resume> resumes = resumeDao.getResumesByCategory(categoryId);
+        if (resumes.isEmpty()) {
+            throw new ResumeNotFoundException();
+        }
+        return resumes;
     }
 
     @Override
     public List<Resume> getResumesByUserId(int userId) {
-        return resumeDao.getResumesByUserId(userId);
+        List<Resume> resumes = resumeDao.getResumesByUserId(userId);
+        if (resumes.isEmpty()) {
+            throw new ResumeNotFoundException();
+        }
+        return resumes;
     }
 }
