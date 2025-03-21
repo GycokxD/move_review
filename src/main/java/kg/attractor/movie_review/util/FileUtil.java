@@ -2,8 +2,6 @@ package kg.attractor.movie_review.util;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
-import kg.attractor.movie_review.model.Movie;
 import lombok.SneakyThrows;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -14,17 +12,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.Reader;
-import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -36,19 +29,6 @@ public class FileUtil {
 
     public FileUtil() {
         gson = new GsonBuilder().setPrettyPrinting().create();
-    }
-
-    public List<Movie> getMovies(String path) {
-        Type listType = new TypeToken<Map<String, List<Movie>>>() {
-        }.getType();
-        try (Reader reader = new FileReader(UPLOAD_DIR + path)) {
-            Map<String, List<Movie>> movies = gson.fromJson(reader, listType);
-            return movies.get("movies");
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            return List.of();
-        }
     }
 
     @SneakyThrows
