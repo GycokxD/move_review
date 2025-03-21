@@ -56,7 +56,12 @@ public class UserController {
     @GetMapping("{email}")
     public User getUserByEmail(@PathVariable("email") String email) {
         //TODO searching by mail
-        return userService.getUserByEmail(email);
+        return null;
+    }
+
+    @GetMapping("/by-name")
+    public List<UserDto> getUsersByName(@RequestParam String name) {
+        return userService.getUsersByName(name);
     }
 
 }

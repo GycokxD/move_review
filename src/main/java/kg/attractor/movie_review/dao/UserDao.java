@@ -65,4 +65,26 @@ public class UserDao {
         );
         return Objects.requireNonNull(keyHolder.getKey()).intValue();
     }
+
+    public Optional<User> getUserByEmail(String email) {
+        String sql = "select * from users where email = ?";
+        return Optional.ofNullable(
+                DataAccessUtils.singleResult(
+                        jdbcTemplate.query(sql, new UserMapper(), email)
+                ));
+    }
+
+    public List<User> getUsersByName(String name) {
+        String sql = "select * from users where name like ?";
+        return jdbcTemplate.query(sql, new UserMapper(), "%" + name + "%");
+    }
+
+    public Optional<User> getUserByPhoneNumber(String phoneNumber) {
+        String sql = "select * from users where phone_number = ?";
+        return Optional.ofNullable(
+                DataAccessUtils.singleResult(
+                        jdbcTemplate.query(sql, new UserMapper(), phoneNumber)
+                )
+        );
+    }
 }

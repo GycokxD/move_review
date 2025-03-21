@@ -19,4 +19,6 @@ public interface UserService {
     void addUser(UserDto userDto);
 
     UserDto getUserById(int id);
+
+    List<UserDto> getUsersByName(String name);
 }

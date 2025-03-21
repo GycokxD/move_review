@@ -40,6 +40,18 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public List<UserDto> getUsersByName(String name) {
+        List<User> users = userDao.getUsersByName(name);
+        return users.stream()
+                .map(user -> UserDto.builder()
+                        .id(user.getId())
+                        .name(user.getName())
+                        .email(user.getEmail())
+                        .build())
+                .toList();
+    }
+
+    @Override
     public List<UserDto> getUsers() {
         List<User> list = userDao.getUsers();
         return list.stream()
