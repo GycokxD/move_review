@@ -1,10 +1,12 @@
 package kg.attractor.movie_review.model;
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
 public class Message {
     private int id;
     private int responded_applicants;

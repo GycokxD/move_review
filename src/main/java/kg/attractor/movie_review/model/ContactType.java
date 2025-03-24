@@ -1,8 +1,10 @@
 package kg.attractor.movie_review.model;
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
 public class ContactType {
     private int id;
     private int type;
