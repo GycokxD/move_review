@@ -2,7 +2,6 @@ package kg.attractor.movie_review.service.impl;
 
 import kg.attractor.movie_review.dao.VacancyDao;
 import kg.attractor.movie_review.exceptions.VacancyNotFoundException;
-import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
@@ -36,10 +35,5 @@ public class VacancyServiceImpl implements VacancyService {
             throw new VacancyNotFoundException();
         }
         return vacancies;
-    }
-
-    @Override
-    public List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId) {
-        return vacancyDao.getRespondedApplicantsByVacancyId(vacancyId);
     }
 }

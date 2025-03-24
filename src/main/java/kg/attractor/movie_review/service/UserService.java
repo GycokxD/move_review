@@ -1,6 +1,7 @@
 package kg.attractor.movie_review.service;
 
 import kg.attractor.movie_review.dto.UserDto;
+import kg.attractor.movie_review.model.RespondedApplicant;
 
 import java.util.List;
 
@@ -22,4 +23,6 @@ public interface UserService {
     List<UserDto> getUsersByName(String name);
 
     UserDto getUserByPhoneNumber(String phoneNumber);
+
+    List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId);
 }

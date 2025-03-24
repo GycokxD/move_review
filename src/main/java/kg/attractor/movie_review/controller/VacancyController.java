@@ -1,7 +1,7 @@
 package kg.attractor.movie_review.controller;
 
-import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.Vacancy;
+import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,6 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VacancyController {
     private final VacancyService vacancyService;
+    private final UserService userService;
 
     @PostMapping()
     public HttpStatus createVacancy(@RequestBody Vacancy vacancy) {
@@ -53,10 +54,4 @@ public class VacancyController {
     public List<Vacancy> getVacanciesByUserId(@PathVariable int userId) {
         return vacancyService.getVacanciesByUserId(userId);
     }
-
-    @GetMapping("{vacancyId}/applicants")
-    public List<RespondedApplicant> getRespondedApplicants(@PathVariable int vacancyId) {
-        return vacancyService.getRespondedApplicantsByVacancyId(vacancyId);
-    }
-
 }

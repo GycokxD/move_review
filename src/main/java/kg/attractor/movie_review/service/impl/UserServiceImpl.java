@@ -1,8 +1,10 @@
 package kg.attractor.movie_review.service.impl;
 
 import kg.attractor.movie_review.dao.UserDao;
+import kg.attractor.movie_review.dao.VacancyDao;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
+import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
     private List<User> userList = new ArrayList<>();
     private final UserDao userDao;
+    private final VacancyDao vacancyDao;
 
 
     @Override
@@ -126,6 +129,11 @@ public class UserServiceImpl implements UserService {
                 .avatar(user.getAvatar())
                 .accountType(user.getAccountType())
                 .build();
+    }
+
+    @Override
+    public List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId) {
+        return vacancyDao.getRespondedApplicantsByVacancyId(vacancyId);
     }
 
 }

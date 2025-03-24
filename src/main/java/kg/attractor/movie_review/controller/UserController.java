@@ -1,8 +1,9 @@
 package kg.attractor.movie_review.controller;
 
 import kg.attractor.movie_review.dto.UserDto;
-import kg.attractor.movie_review.model.User;
+import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.service.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,12 +11,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("users")
+@RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
-
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
 
     @PostMapping("register")
     public HttpStatus register(String email, String password, String accountType) {
@@ -66,5 +64,10 @@ public class UserController {
     @GetMapping("by-name")
     public List<UserDto> getUsersByName(@RequestParam String name) {
         return userService.getUsersByName(name);
+    }
+
+    @GetMapping("{vacancyId}/applicants")
+    public List<RespondedApplicant> getRespondedApplicants(@PathVariable int vacancyId) {
+        return userService.getRespondedApplicantsByVacancyId(vacancyId);
     }
 }
