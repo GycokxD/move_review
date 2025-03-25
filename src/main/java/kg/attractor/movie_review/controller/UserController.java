@@ -75,8 +75,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateUser(
             @PathVariable int id,
-            @RequestBody UserDto userDto,
-            @RequestHeader("Authorization") String token) {
+            @RequestBody UserDto userDto) {
 
         userService.updateUser(id, userDto);
     }
