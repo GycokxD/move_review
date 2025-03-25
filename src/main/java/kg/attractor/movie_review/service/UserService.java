@@ -25,4 +25,6 @@ public interface UserService {
     UserDto getUserByPhoneNumber(String phoneNumber);
 
     List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId);
+
+    void updateUser(int userId, UserDto userDto);
 }

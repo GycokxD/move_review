@@ -3,6 +3,7 @@ package kg.attractor.movie_review.service.impl;
 import kg.attractor.movie_review.dao.UserDao;
 import kg.attractor.movie_review.dao.VacancyDao;
 import kg.attractor.movie_review.dto.UserDto;
+import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.User;
@@ -136,4 +137,26 @@ public class UserServiceImpl implements UserService {
         return vacancyDao.getRespondedApplicantsByVacancyId(vacancyId);
     }
 
+    @Override
+    public void updateUser(int userId, UserDto userDto) {
+        User existingUser = userDao.getUserById(userId)
+                .orElseThrow(UserNotFoundException::new);
+
+        if (!existingUser.getEmail().equals(userDto.getEmail()) &&
+                userDao.haveUserInSystem(userDto.getEmail())) {
+            throw new EmailAlreadyExistsException();
+        }
+
+        User userToUpdate = new User();
+        userToUpdate.setId(userId);
+        userToUpdate.setName(userDto.getName());
+        userToUpdate.setSurname(userDto.getSurname());
+        userToUpdate.setAge(userDto.getAge());
+        userToUpdate.setEmail(userDto.getEmail());
+        userToUpdate.setPhoneNumber(userDto.getPhoneNumber());
+        userToUpdate.setAvatar(userDto.getAvatar());
+        userToUpdate.setAccountType(existingUser.getAccountType());
+
+        userDao.updateUser(userToUpdate);
+    }
 }

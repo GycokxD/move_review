@@ -70,4 +70,14 @@ public class UserController {
     public List<RespondedApplicant> getRespondedApplicants(@PathVariable int vacancyId) {
         return userService.getRespondedApplicantsByVacancyId(vacancyId);
     }
+
+    @PutMapping("{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateUser(
+            @PathVariable int id,
+            @RequestBody UserDto userDto,
+            @RequestHeader("Authorization") String token) {
+
+        userService.updateUser(id, userDto);
+    }
 }

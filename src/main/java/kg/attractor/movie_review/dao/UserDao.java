@@ -84,9 +84,24 @@ public class UserDao {
         return jdbcTemplate.query(sql, new UserMapper(), phoneNumber).stream().findFirst();
     }
 
-    private boolean haveUserInSystem(String email) {
+    public boolean haveUserInSystem(String email) {
         String sql = "SELECT COUNT(*) FROM users WHERE email = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, email);
         return count != null && count > 0;
+    }
+
+    public void updateUser(User user) {
+        String sql = "UPDATE users SET name = ?, surname = ?, age = ?, email = ?, phone_number = ?, avatar = ?, account_type = ? " +
+                "WHERE id = ?";
+
+        jdbcTemplate.update(sql,
+                user.getName(),
+                user.getSurname(),
+                user.getAge(),
+                user.getEmail(),
+                user.getPhoneNumber(),
+                user.getAvatar(),
+                user.getAccountType(),
+                user.getId());
     }
 }
