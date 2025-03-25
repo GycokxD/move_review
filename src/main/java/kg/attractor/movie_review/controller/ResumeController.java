@@ -1,6 +1,8 @@
 package kg.attractor.movie_review.controller;
 
+import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.Resume;
+import kg.attractor.movie_review.model.WorkExperienceInfo;
 import kg.attractor.movie_review.service.ResumeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,21 +17,22 @@ public class ResumeController {
     private final ResumeService resumeService;
 
     @PostMapping
-    public HttpStatus createResume(@RequestBody Resume resume) {
-        //TODO creating resume
-        return HttpStatus.CREATED;
+    @ResponseStatus(HttpStatus.CREATED)
+    public int createResume(@RequestBody Resume resume,
+                            @RequestBody List<EducationInfo> education,
+                            @RequestBody List<WorkExperienceInfo> experience) {
+        return resumeService.createResume(resume, education, experience);
     }
 
-    @PutMapping("{resumeId}")
-    public HttpStatus changeResume(@PathVariable("resumeId") String resumeId, @RequestBody Resume resume) {
-        //TODO changing resume
-        return HttpStatus.OK;
+    @PutMapping("{id}")
+    public void updateResume(@PathVariable int id, @RequestBody Resume resume) {
+        resume.setId(id);
+        resumeService.updateResume(resume);
     }
 
-    @DeleteMapping("{resumeId}")
-    public HttpStatus deleteResume(@PathVariable("resumeId") String resumeId) {
-        //TODO deleting resume
-        return HttpStatus.OK;
+    @DeleteMapping("{id}")
+    public void deleteResume(@PathVariable int id) {
+        resumeService.deleteResume(id);
     }
 
     @GetMapping("by-category/{categoryId}")
