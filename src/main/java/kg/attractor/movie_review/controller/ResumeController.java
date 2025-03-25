@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.controller;
 
+import kg.attractor.movie_review.dto.ResumeDto;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
@@ -43,5 +44,10 @@ public class ResumeController {
     @GetMapping("by-user/{userId}")
     public List<Resume> getResumesByUserId(@PathVariable int userId) {
         return resumeService.getResumesByUserId(userId);
+    }
+
+    @GetMapping("{id}")
+    public ResumeDto getResumeById(@PathVariable int id) {
+        return resumeService.getResumeById(id);
     }
 }
