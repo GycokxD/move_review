@@ -18,4 +18,6 @@ public interface ResumeService {
     void updateResume(Resume resume);
 
     void deleteResume(int id);
+
+    List<ResumeDto> getAllResumes();
 }

@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -90,5 +91,12 @@ public class ResumeServiceImpl implements ResumeService {
                 .createdDate(resume.getCreatedDate())
                 .updatedTime(resume.getUpdatedTime())
                 .build();
+    }
+
+    @Override
+    public List<ResumeDto> getAllResumes() {
+        return resumeDao.getAllResumes().stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 }

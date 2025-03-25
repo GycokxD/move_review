@@ -50,4 +50,9 @@ public class ResumeController {
     public ResumeDto getResumeById(@PathVariable int id) {
         return resumeService.getResumeById(id);
     }
+
+    @GetMapping
+    public List<ResumeDto> getAllResumes() {
+        return resumeService.getAllResumes();
+    }
 }

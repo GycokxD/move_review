@@ -129,4 +129,9 @@ public class ResumeDao {
             return exp;
         }, resumeId);
     }
+
+    public List<Resume> getAllResumes() {
+        String sql = "SELECT * FROM resumes";
+        return jdbcTemplate.query(sql, new ResumeMapper());
+    }
 }
