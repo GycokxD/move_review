@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.controller;
 
+import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
@@ -16,28 +17,44 @@ public class VacancyController {
     private final VacancyService vacancyService;
     private final UserService userService;
 
-    @PostMapping()
-    public HttpStatus createVacancy(@RequestBody Vacancy vacancy) {
-        //TODO method for creating vacancies
-        return HttpStatus.CREATED;
+    @GetMapping("{id}")
+    public VacancyDto getVacancyById(@PathVariable int id) {
+        return vacancyService.getVacancyById(id);
     }
 
-    @PutMapping("{vacancyId}")
-    public HttpStatus changeVacancy(@PathVariable("vacancyId") String vacancyId) {
-        //TODO changing vacancies
-        return HttpStatus.OK;
-    }
-
-    @DeleteMapping("{vacancyId}")
-    public HttpStatus deleteVacancy(@PathVariable("vacancyId") String vacancyId) {
-        //TODO deleting vacancies
-        return HttpStatus.OK;
+    @GetMapping("by-author/{authorId}")
+    public List<VacancyDto> getVacanciesByAuthor(@PathVariable int authorId) {
+        return vacancyService.getVacanciesByAuthor(authorId);
     }
 
     @GetMapping("active")
-    public HttpStatus getActiveVacancies() {
-        //TODO showing all vacancies
-        return HttpStatus.OK;
+    public List<VacancyDto> getActiveVacancies(@RequestParam boolean isActive) {
+        return vacancyService.getActiveVacancies(isActive);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public int createVacancy(@RequestBody VacancyDto vacancyDto) {
+        return vacancyService.createVacancy(vacancyDto);
+    }
+
+    @PutMapping("{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateVacancy(@PathVariable int id, @RequestBody VacancyDto vacancyDto) {
+        vacancyDto.setId(id);
+        vacancyService.updateVacancy(id, vacancyDto);
+    }
+
+    @DeleteMapping("{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteVacancy(@PathVariable int id) {
+        vacancyService.deleteVacancy(id);
+    }
+
+    @PatchMapping("{id}/status")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void toggleVacancyStatus(@PathVariable int id, @RequestParam boolean isActive) {
+        vacancyService.toggleVacancyStatus(id, isActive);
     }
 
     @GetMapping
