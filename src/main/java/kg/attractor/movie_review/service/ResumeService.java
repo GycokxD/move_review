@@ -8,14 +8,15 @@ import kg.attractor.movie_review.model.WorkExperienceInfo;
 import java.util.List;
 
 public interface ResumeService {
-    List<Resume> getResumesByCategory(int categoryId);
-    List<Resume> getResumesByUserId(int userId);
+    List<ResumeDto> getResumesByCategory(int categoryId);
+
+    List<ResumeDto> getResumesByUserId(int userId);
 
     ResumeDto getResumeById(int id);
 
-    int createResume(Resume resume, List<EducationInfo> education, List<WorkExperienceInfo> experience);
+    int createResume(ResumeDto resumeDto, List<EducationInfo> education, List<WorkExperienceInfo> experience);
 
-    void updateResume(Resume resume);
+    void updateResume(ResumeDto resumeDto);
 
     void deleteResume(int id);
 

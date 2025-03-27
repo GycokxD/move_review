@@ -18,26 +18,28 @@ public class VacancyServiceImpl implements VacancyService {
     private final VacancyDao vacancyDao;
 
     @Override
-    public List<Vacancy> getAllVacancies() {
-        return vacancyDao.getAllVacancies();
+    public List<VacancyDto> getAllVacancies() {
+        return vacancyDao.getAllVacancies().stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public List<Vacancy> getVacanciesByCategory(int categoryId) {
+    public List<VacancyDto> getVacanciesByCategory(int categoryId) {
         List<Vacancy> vacancies = vacancyDao.getVacanciesByCategory(categoryId);
         if (vacancies.isEmpty()) {
             throw new VacancyNotFoundException();
         }
-        return vacancies;
+        return vacancies.stream().map(this::convertToDto).collect(Collectors.toList());
     }
 
     @Override
-    public List<Vacancy> getVacanciesByUserId(int userId) {
+    public List<VacancyDto> getVacanciesByUserId(int userId) {
         List<Vacancy> vacancies = vacancyDao.getVacanciesByUserId(userId);
         if (vacancies.isEmpty()) {
             throw new VacancyNotFoundException();
         }
-        return vacancies;
+        return vacancies.stream().map(this::convertToDto).collect(Collectors.toList());
     }
 
     @Override

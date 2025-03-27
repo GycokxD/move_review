@@ -58,17 +58,17 @@ public class VacancyController {
     }
 
     @GetMapping
-    public List<Vacancy> getAllVacancies() {
+    public List<VacancyDto> getAllVacancies() {
         return vacancyService.getAllVacancies();
     }
 
     @GetMapping("by-category/{categoryId}")
-    public List<Vacancy> getVacanciesByCategory(@PathVariable int categoryId) {
+    public List<VacancyDto> getVacanciesByCategory(@PathVariable int categoryId) {
         return vacancyService.getVacanciesByCategory(categoryId);
     }
 
     @GetMapping("by-user/{userId}")
-    public List<Vacancy> getVacanciesByUserId(@PathVariable int userId) {
+    public List<VacancyDto> getVacanciesByUserId(@PathVariable int userId) {
         return vacancyService.getVacanciesByUserId(userId);
     }
 }

@@ -11,26 +11,23 @@ import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-    private List<User> userList = new ArrayList<>();
     private final UserDao userDao;
     private final VacancyDao vacancyDao;
-
 
     @Override
     public void register(String email, String password, String accountType) {
         //TODO реализовать логику регистрации
     }
+
     @Override
     public void login(String email, String password) {
         //TODO реализовать логику входа в систему
     }
-
 
     @Override
     public UserDto getUserByEmail(String email) {
@@ -42,19 +39,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<UserDto> getUsersByName(String name) {
         List<User> users = userDao.getUsersByName(name);
-        return users.stream()
-                .map(e -> UserDto.builder()
-                        .id(e.getId())
-                        .name(e.getName())
-                        .surname(e.getSurname())
-                        .age(e.getAge())
-                        .email(e.getEmail())
-                        .password(e.getPassword())
-                        .phoneNumber(e.getPhoneNumber())
-                        .avatar(e.getAvatar())
-                        .accountType(e.getAccountType())
-                        .build())
-                .toList();
+        return users.stream().map(this::convertToDto).toList();
     }
 
     @Override
@@ -67,44 +52,27 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<UserDto> getUsers() {
         List<User> list = userDao.getUsers();
-        return list.stream()
-                .map(e -> UserDto.builder()
-                        .id(e.getId())
-                        .name(e.getName())
-                        .surname(e.getSurname())
-                        .age(e.getAge())
-                        .email(e.getEmail())
-                        .password(e.getPassword())
-                        .phoneNumber(e.getPhoneNumber())
-                        .avatar(e.getAvatar())
-                        .accountType(e.getAccountType())
-                        .build())
-                .toList();
+        return list.stream().map(this::convertToDto).toList();
     }
 
     @Override
     public UserDto getUserById(int id) {
         User user = userDao.getUserById(id)
                 .orElseThrow(UserNotFoundException::new);
-        return UserDto.builder()
-                .id(user.getId())
-                .name(user.getName())
-                .surname(user.getSurname())
-                .age(user.getAge())
-                .email(user.getEmail())
-                .password(user.getPassword())
-                .phoneNumber(user.getPhoneNumber())
-                .avatar(user.getAvatar())
-                .accountType(user.getAccountType())
-                .build();
+        return convertToDto(user);
     }
 
     @Override
     public void addUser(UserDto userDto) {
         User user = new User();
-        user.setId(userDto.getId());
         user.setName(userDto.getName());
         user.setPassword(userDto.getPassword());
+        user.setEmail(userDto.getEmail());
+        user.setSurname(userDto.getSurname());
+        user.setAge(userDto.getAge());
+        user.setPhoneNumber(userDto.getPhoneNumber());
+        user.setAvatar(userDto.getAvatar());
+        user.setAccountType(userDto.getAccountType());
 
         userDao.create(user);
     }
@@ -112,9 +80,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public int createUserAndReturnId(UserDto userDto) {
         User user = new User();
-        user.setId(userDto.getId());
         user.setName(userDto.getName());
         user.setPassword(userDto.getPassword());
+        user.setEmail(userDto.getEmail());
+        user.setSurname(userDto.getSurname());
+        user.setAge(userDto.getAge());
+        user.setPhoneNumber(userDto.getPhoneNumber());
+        user.setAvatar(userDto.getAvatar());
+        user.setAccountType(userDto.getAccountType());
 
         return userDao.createAndReturnId(user);
     }

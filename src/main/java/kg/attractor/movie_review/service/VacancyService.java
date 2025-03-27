@@ -6,9 +6,9 @@ import kg.attractor.movie_review.model.Vacancy;
 import java.util.List;
 
 public interface VacancyService {
-    List<Vacancy> getAllVacancies();
-    List<Vacancy> getVacanciesByCategory(int categoryId);
-    List<Vacancy> getVacanciesByUserId(int userId);
+    List<VacancyDto> getAllVacancies();
+    List<VacancyDto> getVacanciesByCategory(int categoryId);
+    List<VacancyDto> getVacanciesByUserId(int userId);
 
     VacancyDto getVacancyById(int id);
 

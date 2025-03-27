@@ -2,7 +2,6 @@ package kg.attractor.movie_review.controller;
 
 import kg.attractor.movie_review.dto.ResumeDto;
 import kg.attractor.movie_review.model.EducationInfo;
-import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
 import kg.attractor.movie_review.service.ResumeService;
 import lombok.RequiredArgsConstructor;
@@ -19,16 +18,16 @@ public class ResumeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public int createResume(@RequestBody Resume resume,
+    public int createResume(@RequestBody ResumeDto resumeDto,
                             @RequestBody List<EducationInfo> education,
                             @RequestBody List<WorkExperienceInfo> experience) {
-        return resumeService.createResume(resume, education, experience);
+        return resumeService.createResume(resumeDto, education, experience);
     }
 
     @PutMapping("{id}")
-    public void updateResume(@PathVariable int id, @RequestBody Resume resume) {
-        resume.setId(id);
-        resumeService.updateResume(resume);
+    public void updateResume(@PathVariable int id, @RequestBody ResumeDto resumeDto) {
+        resumeDto.setId(id);
+        resumeService.updateResume(resumeDto);
     }
 
     @DeleteMapping("{id}")
@@ -37,12 +36,12 @@ public class ResumeController {
     }
 
     @GetMapping("by-category/{categoryId}")
-    public List<Resume> getResumesByCategory(@PathVariable int categoryId) {
+    public List<ResumeDto> getResumesByCategory(@PathVariable int categoryId) {
         return resumeService.getResumesByCategory(categoryId);
     }
 
     @GetMapping("by-user/{userId}")
-    public List<Resume> getResumesByUserId(@PathVariable int userId) {
+    public List<ResumeDto> getResumesByUserId(@PathVariable int userId) {
         return resumeService.getResumesByUserId(userId);
     }
 
