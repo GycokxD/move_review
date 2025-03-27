@@ -13,9 +13,11 @@ import org.springframework.stereotype.Component;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -32,11 +34,9 @@ public class VacancyDao {
         return jdbcTemplate.query(sql, new VacancyMapper(), categoryId);
     }
 
-    public List<Vacancy> getVacanciesByUserId(int userId) {
-        String sql = "SELECT * FROM vacancies v " +
-                "JOIN responded_applicants ra ON v.id = ra.vacancy_id " +
-                "WHERE ra.id = ?";
-        return jdbcTemplate.query(sql, new VacancyMapper(), userId);
+    public List<RespondedApplicant> getRespondedApplicantsByUserId(int userId) {
+        String sql = "SELECT * FROM responded_applicants WHERE resume_id IN (SELECT id FROM resumes WHERE applicant_id = ?)";
+        return jdbcTemplate.query(sql, new RespondedApplicantMapper(), userId);
     }
 
     public List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId) {
@@ -51,6 +51,15 @@ public class VacancyDao {
                         jdbcTemplate.query(sql, new VacancyMapper(), id)
                 )
         );
+    }
+
+    public List<Vacancy> getVacanciesByIds(List<Integer> vacancyIds) {
+        if (vacancyIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        String sql = "SELECT * FROM vacancies WHERE id IN (" + String.join(",", vacancyIds.stream().map(String::valueOf).collect(Collectors.toList())) + ")";
+        return jdbcTemplate.query(sql, new VacancyMapper());
     }
 
     public List<Vacancy> getVacanciesByAuthor(int authorId) {

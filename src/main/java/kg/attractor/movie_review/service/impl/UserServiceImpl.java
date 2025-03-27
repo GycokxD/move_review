@@ -2,9 +2,11 @@ package kg.attractor.movie_review.service.impl;
 
 import kg.attractor.movie_review.dao.UserDao;
 import kg.attractor.movie_review.dao.VacancyDao;
+import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
+import kg.attractor.movie_review.exceptions.VacancyNotFoundException;
 import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.service.UserService;
@@ -12,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -106,8 +109,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<RespondedApplicant> getRespondedApplicantsByVacancyId(int vacancyId) {
-        return vacancyDao.getRespondedApplicantsByVacancyId(vacancyId);
+    public List<RespondedApplicantDto> getRespondedApplicantsByVacancyId(int vacancyId) {
+        List<RespondedApplicant> respondedApplicants = vacancyDao.getRespondedApplicantsByVacancyId(vacancyId);
+
+        if (respondedApplicants.isEmpty()) {
+            throw new VacancyNotFoundException();
+        }
+
+        return respondedApplicants.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    private RespondedApplicantDto convertToDto(RespondedApplicant respondedApplicant) {
+        return RespondedApplicantDto.builder()
+                .id(respondedApplicant.getId())
+                .resumeId(respondedApplicant.getResumeId())
+                .vacancyId(respondedApplicant.getVacancyId())
+                .confirmation(respondedApplicant.isConfirmation())
+                .build();
     }
 
     @Override

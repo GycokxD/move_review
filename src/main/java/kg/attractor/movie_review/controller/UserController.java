@@ -1,7 +1,7 @@
 package kg.attractor.movie_review.controller;
 
+import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
-import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -67,7 +67,7 @@ public class UserController {
     }
 
     @GetMapping("{vacancyId}/applicants")
-    public List<RespondedApplicant> getRespondedApplicants(@PathVariable int vacancyId) {
+    public List<RespondedApplicantDto> getRespondedApplicants(@PathVariable int vacancyId) {
         return userService.getRespondedApplicantsByVacancyId(vacancyId);
     }
 

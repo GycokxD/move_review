@@ -3,6 +3,7 @@ package kg.attractor.movie_review.service.impl;
 import kg.attractor.movie_review.dao.VacancyDao;
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.exceptions.VacancyNotFoundException;
+import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
@@ -35,11 +36,22 @@ public class VacancyServiceImpl implements VacancyService {
 
     @Override
     public List<VacancyDto> getVacanciesByUserId(int userId) {
-        List<Vacancy> vacancies = vacancyDao.getVacanciesByUserId(userId);
-        if (vacancies.isEmpty()) {
+        List<RespondedApplicant> respondedApplicants = vacancyDao.getRespondedApplicantsByUserId(userId);
+
+        if (respondedApplicants.isEmpty()) {
             throw new VacancyNotFoundException();
         }
-        return vacancies.stream().map(this::convertToDto).collect(Collectors.toList());
+
+        List<Integer> vacancyIds = respondedApplicants.stream()
+                .map(RespondedApplicant::getVacancyId)
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<Vacancy> vacancies = vacancyDao.getVacanciesByIds(vacancyIds);
+
+        return vacancies.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
