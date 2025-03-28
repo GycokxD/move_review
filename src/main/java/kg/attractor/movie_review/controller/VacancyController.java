@@ -2,7 +2,6 @@ package kg.attractor.movie_review.controller;
 
 import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.VacancyDto;
-import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
