@@ -1,7 +1,6 @@
 package kg.attractor.movie_review.controller;
 
 import kg.attractor.movie_review.dto.VacancyDto;
-import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
