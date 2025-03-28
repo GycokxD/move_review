@@ -1,6 +1,8 @@
 package kg.attractor.movie_review.exceptions;
 
-public class EmailAlreadyExistsException extends RuntimeException {
+import java.util.NoSuchElementException;
+
+public class EmailAlreadyExistsException extends NoSuchElementException {
     public EmailAlreadyExistsException() {
         super("Данная почта уже существует");
     }

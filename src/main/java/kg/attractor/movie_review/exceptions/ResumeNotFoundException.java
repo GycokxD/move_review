@@ -1,6 +1,8 @@
 package kg.attractor.movie_review.exceptions;
 
-public class ResumeNotFoundException extends RuntimeException {
+import java.util.NoSuchElementException;
+
+public class ResumeNotFoundException extends NoSuchElementException {
     public ResumeNotFoundException() {
         super("Резюме не найдено");
     }

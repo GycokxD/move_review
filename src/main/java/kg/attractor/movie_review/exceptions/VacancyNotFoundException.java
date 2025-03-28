@@ -1,6 +1,8 @@
 package kg.attractor.movie_review.exceptions;
 
-public class VacancyNotFoundException extends RuntimeException {
+import java.util.NoSuchElementException;
+
+public class VacancyNotFoundException extends NoSuchElementException {
     public VacancyNotFoundException() {
         super("Вакансия не найдена");
     }
