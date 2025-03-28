@@ -9,15 +9,15 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class Vacancy {
-    private int id;
+    private Integer id;
     private String name;
     private String description;
-    private int categoryId;
-    private int salary;
-    private int expFrom;
-    private int expTo;
+    private Integer categoryId;
+    private Integer salary;
+    private Integer expFrom;
+    private Integer expTo;
     private boolean isActive;
-    private int authorId;
+    private Integer authorId;
     private LocalDateTime createdDate;
     private LocalDateTime updatedTime;
 }

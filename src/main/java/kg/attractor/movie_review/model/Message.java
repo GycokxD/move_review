@@ -8,8 +8,8 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class Message {
-    private int id;
-    private int responded_applicants;
+    private Integer id;
+    private Integer responded_applicants;
     private String content;
     private LocalDateTime timestamp;
 }

@@ -8,11 +8,11 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class Resume {
-    private int id;
-    private int applicantId;
+    private Integer id;
+    private Integer applicantId;
     private String name;
-    private int categoryId;
-    private int salary;
+    private Integer categoryId;
+    private Integer salary;
     private boolean isActive;
     private LocalDateTime createdDate;
     private LocalDateTime updatedTime;

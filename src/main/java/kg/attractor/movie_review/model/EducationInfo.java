@@ -8,8 +8,8 @@ import java.util.Date;
 @Getter
 @Setter
 public class EducationInfo {
-    private int id;
-    private int resumeId;
+    private Integer id;
+    private Integer resumeId;
     private String institution;
     private String program;
     private Date startDate;
