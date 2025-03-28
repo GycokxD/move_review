@@ -18,12 +18,12 @@ public class VacancyController {
     private final UserService userService;
 
     @GetMapping("{id}")
-    public VacancyDto getVacancyById(@PathVariable int id) {
+    public VacancyDto getVacancyById(@PathVariable Integer id) {
         return vacancyService.getVacancyById(id);
     }
 
     @GetMapping("by-author/{authorId}")
-    public List<VacancyDto> getVacanciesByAuthor(@PathVariable int authorId) {
+    public List<VacancyDto> getVacanciesByAuthor(@PathVariable Integer authorId) {
         return vacancyService.getVacanciesByAuthor(authorId);
     }
 
@@ -40,20 +40,20 @@ public class VacancyController {
 
     @PutMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateVacancy(@PathVariable int id, @RequestBody VacancyDto vacancyDto) {
+    public void updateVacancy(@PathVariable Integer id, @RequestBody VacancyDto vacancyDto) {
         vacancyDto.setId(id);
         vacancyService.updateVacancy(id, vacancyDto);
     }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteVacancy(@PathVariable int id) {
+    public void deleteVacancy(@PathVariable Integer id) {
         vacancyService.deleteVacancy(id);
     }
 
     @PatchMapping("{id}/status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void toggleVacancyStatus(@PathVariable int id, @RequestParam boolean isActive) {
+    public void toggleVacancyStatus(@PathVariable Integer id, @RequestParam boolean isActive) {
         vacancyService.toggleVacancyStatus(id, isActive);
     }
 
@@ -63,12 +63,12 @@ public class VacancyController {
     }
 
     @GetMapping("by-category/{categoryId}")
-    public List<VacancyDto> getVacanciesByCategory(@PathVariable int categoryId) {
+    public List<VacancyDto> getVacanciesByCategory(@PathVariable Integer categoryId) {
         return vacancyService.getVacanciesByCategory(categoryId);
     }
 
     @GetMapping("by-user/{userId}")
-    public List<VacancyDto> getVacanciesByUserId(@PathVariable int userId) {
+    public List<VacancyDto> getVacanciesByUserId(@PathVariable Integer userId) {
         return vacancyService.getVacanciesByUserId(userId);
     }
 }

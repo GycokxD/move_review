@@ -35,7 +35,7 @@ public class UserController {
     }
 
     @GetMapping("{id}")
-    public UserDto getUserById(@PathVariable int id) {
+    public UserDto getUserById(@PathVariable Integer id) {
         return userService.getUserById(id);
     }
 
@@ -67,14 +67,14 @@ public class UserController {
     }
 
     @GetMapping("{vacancyId}/applicants")
-    public List<RespondedApplicantDto> getRespondedApplicants(@PathVariable int vacancyId) {
+    public List<RespondedApplicantDto> getRespondedApplicants(@PathVariable Integer vacancyId) {
         return userService.getRespondedApplicantsByVacancyId(vacancyId);
     }
 
     @PutMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateUser(
-            @PathVariable int id,
+            @PathVariable Integer id,
             @RequestBody UserDto userDto) {
 
         userService.updateUser(id, userDto);

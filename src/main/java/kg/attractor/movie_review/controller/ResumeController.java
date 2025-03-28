@@ -25,28 +25,28 @@ public class ResumeController {
     }
 
     @PutMapping("{id}")
-    public void updateResume(@PathVariable int id, @RequestBody ResumeDto resumeDto) {
+    public void updateResume(@PathVariable Integer id, @RequestBody ResumeDto resumeDto) {
         resumeDto.setId(id);
         resumeService.updateResume(resumeDto);
     }
 
     @DeleteMapping("{id}")
-    public void deleteResume(@PathVariable int id) {
+    public void deleteResume(@PathVariable Integer id) {
         resumeService.deleteResume(id);
     }
 
     @GetMapping("by-category/{categoryId}")
-    public List<ResumeDto> getResumesByCategory(@PathVariable int categoryId) {
+    public List<ResumeDto> getResumesByCategory(@PathVariable Integer categoryId) {
         return resumeService.getResumesByCategory(categoryId);
     }
 
     @GetMapping("by-user/{userId}")
-    public List<ResumeDto> getResumesByUserId(@PathVariable int userId) {
+    public List<ResumeDto> getResumesByUserId(@PathVariable Integer userId) {
         return resumeService.getResumesByUserId(userId);
     }
 
     @GetMapping("{id}")
-    public ResumeDto getResumeById(@PathVariable int id) {
+    public ResumeDto getResumeById(@PathVariable Integer id) {
         return resumeService.getResumeById(id);
     }
 
