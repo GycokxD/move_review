@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.controller;
 
+import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
@@ -14,7 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class VacancyController {
     private final VacancyService vacancyService;
-    private final UserService userService;
 
     @GetMapping("{id}")
     public VacancyDto getVacancyById(@PathVariable Integer id) {
@@ -33,13 +33,13 @@ public class VacancyController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public int createVacancy(@RequestBody VacancyDto vacancyDto) {
+    public int createVacancy(@RequestBody @Valid VacancyDto vacancyDto) {
         return vacancyService.createVacancy(vacancyDto);
     }
 
     @PutMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateVacancy(@PathVariable Integer id, @RequestBody VacancyDto vacancyDto) {
+    public void updateVacancy(@PathVariable Integer id, @RequestBody @Valid VacancyDto vacancyDto) {
         vacancyDto.setId(id);
         vacancyService.updateVacancy(id, vacancyDto);
     }
