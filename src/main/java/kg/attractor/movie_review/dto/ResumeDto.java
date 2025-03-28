@@ -17,12 +17,10 @@ import java.util.List;
 @NoArgsConstructor
 public class ResumeDto {
     private int id;
-    @NotBlank
     @NotNull
     private int applicantId;
     @NotBlank
     private String name;
-    @NotBlank
     @NotNull
     private int categoryId;
     @NotNull
@@ -32,6 +30,7 @@ public class ResumeDto {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     @NotBlank
     private LocalDateTime createdDate;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime updatedTime;
     private List<EducationInfo> education;
     private List<WorkExperienceInfo> workExperience;

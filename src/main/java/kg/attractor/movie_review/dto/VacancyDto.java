@@ -20,7 +20,6 @@ public class VacancyDto {
     private String name;
     @NotBlank
     private String description;
-    @NotBlank
     @NotNull
     private int categoryId;
     @NotNull
@@ -31,7 +30,7 @@ public class VacancyDto {
     private int expTo;
     @NotBlank
     private boolean isActive;
-    @NotBlank
+    @NotNull
     private int authorId;
     @NotBlank
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)

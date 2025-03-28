@@ -13,10 +13,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class RespondedApplicantDto {
     private int id;
-    @NotBlank
     @NotNull
     private int resumeId;
-    @NotBlank
     @NotNull
     private int vacancyId;
     @NotBlank
