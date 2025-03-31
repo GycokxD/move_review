@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: insertData
+      author: DENISTRONIN
+      changes:
+        - sql:
+            comment: Insert data into authority
+            sql: |
+              insert into authorities (authority)
+              values('FULL'), ('READ_ONLY'), ('READ_AND_WRITE');

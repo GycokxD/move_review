@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011 insert some data into role table
+      author: denistronin
+      changes:
+        - sql:
+            comment: Insert data into role table
+            sql: |
+              insert into roles(role, authority_id)
+              values('ADMIN', (select id from authorities where authority = 'FULL')),
+              ('GUEST', (select id from authorities where authority = 'READ_ONLY')),
+              ('USER', (select id from authorities where authority = 'READ_AND_WRITE'));

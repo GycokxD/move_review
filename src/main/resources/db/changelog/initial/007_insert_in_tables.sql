@@ -1,7 +1,40 @@
-INSERT INTO users (name, surname, age, email, password, phone_number, avatar, account_type)
-VALUES
-    ('Иван', 'Иванов', 25, 'ivan@example.com', 'password123',  '77771234567', 'ivan_avatar.jpg', 'applicant'),
-    ('Петр', 'Петров', 30, 'petr@example.com', 'password456',  '77771234567', 'petr_avatar.jpg', 'employer');
+insert into users(name, surname, age, email, password, phone_number, avatar, account_type, enabled, role_id)
+VALUES (
+           'Ivan',
+           'Ivanov',
+           25,
+           'qwe@qwe.qwe',
+           '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy',
+           '77777',
+           'string',
+           'applicant',
+           TRUE,
+           (select id from roles where role = 'ADMIN')
+       ),
+       (
+           'Petr',
+           'Petrov',
+           24,
+           'ewq@ewq.ewq',
+           '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy',
+           '77577',
+           'string',
+           'employer',
+           TRUE,
+           (select id from roles where role = 'GUEST')
+       ),
+       (
+           'User',
+           'Userov',
+           28,
+           'user@user.user',
+           '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy',
+           '77677',
+           'string',
+           'applicant',
+           TRUE,
+           (select id from roles where role = 'USER')
+       );
 
 INSERT INTO contact_types (type)
 VALUES
