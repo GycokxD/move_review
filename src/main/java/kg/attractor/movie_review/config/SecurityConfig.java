@@ -55,13 +55,13 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults())
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                         .requestMatchers("/vacancies").permitAll()
-                        .requestMatchers("/vacancies/**").hasRole("ADMIN")
+                        .requestMatchers("/vacancies/**").fullyAuthenticated()
                         .requestMatchers("/resumes").permitAll()
-                        .requestMatchers("/resumes/**").hasRole("ADMIN")
+                        .requestMatchers("/resumes/**").fullyAuthenticated()
                         .requestMatchers("/users/login").permitAll()
                         .requestMatchers("/users/register").permitAll()
                         .requestMatchers("/users").permitAll()
-                        .requestMatchers("/users/**").hasRole("ADMIN")
+                        .requestMatchers("/users/**").fullyAuthenticated()
                         .anyRequest().permitAll());
 
         return http.build();
