@@ -63,7 +63,8 @@ public class SecurityConfig {
                         .requestMatchers("/users").permitAll()
                         .requestMatchers("/users/**").fullyAuthenticated()
                         .anyRequest().permitAll());
-
+//Позже разделю пользователей на обычных, зарегистрированных  и админа
+// а также пока что сделал даже поиск по id для пользователей с авторизацией
         return http.build();
     }
 }
