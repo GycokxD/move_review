@@ -31,7 +31,6 @@ public class UserDto {
     @NotBlank
     @NumberFormat
     private String phoneNumber;
-
     private String avatar;
     @NotBlank
     private String accountType;

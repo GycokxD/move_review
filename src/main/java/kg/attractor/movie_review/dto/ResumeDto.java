@@ -27,10 +27,9 @@ public class ResumeDto {
     @NotNull
     @PositiveOrZero
     private Integer salary;
-    @NotBlank
+    @NotNull
     private boolean isActive;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    @NotBlank
     private LocalDateTime createdDate;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime updatedTime;

@@ -1,6 +1,7 @@
 package kg.attractor.movie_review.service;
 
 import kg.attractor.movie_review.dto.ResumeDto;
+import kg.attractor.movie_review.dto.ResumeRequest;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
@@ -14,9 +15,9 @@ public interface ResumeService {
 
     ResumeDto getResumeById(int id);
 
-    int createResume(ResumeDto resumeDto);
+    int createResume(ResumeRequest resumeRequest);
 
-    void updateResume(ResumeDto resumeDto);
+    void updateResume(int id, ResumeRequest resumeRequest);
 
     void deleteResume(int id);
 

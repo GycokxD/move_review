@@ -2,6 +2,7 @@ package kg.attractor.movie_review.service.impl;
 
 import kg.attractor.movie_review.dao.ResumeDao;
 import kg.attractor.movie_review.dto.ResumeDto;
+import kg.attractor.movie_review.dto.ResumeRequest;
 import kg.attractor.movie_review.exceptions.ResumeNotFoundException;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.Resume;
@@ -45,49 +46,52 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
-    public int createResume(ResumeDto resumeDto) {
+    public int createResume(ResumeRequest resumeRequest) {
         Resume resume = new Resume();
-        resume.setApplicantId(resumeDto.getApplicantId());
-        resume.setName(resumeDto.getName());
-        resume.setCategoryId(resumeDto.getCategoryId());
-        resume.setSalary(resumeDto.getSalary());
-        resume.setActive(resumeDto.isActive());
-        resume.setCreatedDate(resumeDto.getCreatedDate());
-        resume.setUpdatedTime(resumeDto.getUpdatedTime());
+        resume.setApplicantId(resumeRequest.getApplicantId());
+        resume.setName(resumeRequest.getName());
+        resume.setCategoryId(resumeRequest.getCategoryId());
+        resume.setSalary(resumeRequest.getSalary());
+        resume.setActive(resumeRequest.getActive());
+        resume.setCreatedDate(LocalDateTime.now());
+        resume.setUpdatedTime(LocalDateTime.now());
 
         int resumeId = resumeDao.createResume(resume);
-        resumeDto.getEducation().forEach(e -> {
+
+        resumeRequest.getEducation().forEach(e -> {
             e.setResumeId(resumeId);
             resumeDao.addEducationInfo(e);
         });
-        resumeDto.getWorkExperience().forEach(e -> {
+
+        resumeRequest.getWorkExperience().forEach(e -> {
             e.setResumeId(resumeId);
             resumeDao.addWorkExperience(e);
         });
+
         return resumeId;
     }
 
     @Override
-    public void updateResume(ResumeDto resumeDto) {
-        Resume resume = resumeDao.getResumeById(resumeDto.getId())
+    public void updateResume(int id, ResumeRequest resumeRequest) {
+        Resume resume = resumeDao.getResumeById(id)
                 .orElseThrow(ResumeNotFoundException::new);
 
-        resume.setName(resumeDto.getName());
-        resume.setCategoryId(resumeDto.getCategoryId());
-        resume.setSalary(resumeDto.getSalary());
-        resume.setActive(resumeDto.isActive());
+        resume.setName(resumeRequest.getName());
+        resume.setCategoryId(resumeRequest.getCategoryId());
+        resume.setSalary(resumeRequest.getSalary());
+        resume.setActive(resumeRequest.getActive());
         resume.setUpdatedTime(LocalDateTime.now());
 
         resumeDao.updateResume(resume);
-
         resumeDao.deleteEducationByResumeId(resume.getId());
-        resumeDto.getEducation().forEach(e -> {
+        resumeDao.deleteWorkExperienceByResumeId(resume.getId());
+
+        resumeRequest.getEducation().forEach(e -> {
             e.setResumeId(resume.getId());
             resumeDao.addEducationInfo(e);
         });
 
-        resumeDao.deleteWorkExperienceByResumeId(resume.getId());
-        resumeDto.getWorkExperience().forEach(e -> {
+        resumeRequest.getWorkExperience().forEach(e -> {
             e.setResumeId(resume.getId());
             resumeDao.addWorkExperience(e);
         });
@@ -108,6 +112,8 @@ public class ResumeServiceImpl implements ResumeService {
                 .isActive(resume.isActive())
                 .createdDate(resume.getCreatedDate())
                 .updatedTime(resume.getUpdatedTime())
+                .education(resumeDao.getEducationByResumeId(resume.getId()))
+                .workExperience(resumeDao.getWorkExperienceByResumeId(resume.getId()))
                 .build();
     }
 

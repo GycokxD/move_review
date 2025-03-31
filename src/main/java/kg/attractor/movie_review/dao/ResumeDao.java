@@ -42,8 +42,8 @@ public class ResumeDao {
     }
 
     public int createResume(Resume resume) {
-        String sql = "INSERT INTO resumes (applicant_id, name, category_id, salary, is_active, created_date) " +
-                "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO resumes (applicant_id, name, category_id, salary, is_active, created_date, UPDATE_TIME) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
@@ -55,6 +55,7 @@ public class ResumeDao {
             ps.setInt(4, resume.getSalary());
             ps.setBoolean(5, resume.isActive());
             ps.setObject(6, resume.getCreatedDate());
+            ps.setObject(7, resume.getUpdatedTime());
             return ps;
         }, keyHolder);
 

@@ -34,12 +34,11 @@ public class VacancyDto {
     @NotNull
     @Positive
     private Integer expTo;
-    @NotBlank
+    @NotNull
     private boolean isActive;
     @NotNull
     @Positive
     private Integer authorId;
-    @NotBlank
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime createdDate;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)

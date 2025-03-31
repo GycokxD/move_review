@@ -2,6 +2,7 @@ package kg.attractor.movie_review.controller;
 
 import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.ResumeDto;
+import kg.attractor.movie_review.dto.ResumeRequest;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
 import kg.attractor.movie_review.service.ResumeService;
@@ -19,14 +20,13 @@ public class ResumeController {
 
     @PostMapping("add")
     @ResponseStatus(HttpStatus.CREATED)
-    public int createResume(@RequestBody @Valid ResumeDto resumeDto) {
-        return resumeService.createResume(resumeDto);
+    public int createResume(@RequestBody @Valid ResumeRequest resumeRequest) {
+        return resumeService.createResume(resumeRequest);
     }
 
     @PutMapping("{id}")
-    public void updateResume(@PathVariable Integer id, @RequestBody @Valid ResumeDto resumeDto) {
-        resumeDto.setId(id);
-        resumeService.updateResume(resumeDto);
+    public void updateResume(@PathVariable Integer id, @RequestBody @Valid ResumeRequest resumeRequest) {
+        resumeService.updateResume(id, resumeRequest);
     }
 
     @DeleteMapping("{id}")
