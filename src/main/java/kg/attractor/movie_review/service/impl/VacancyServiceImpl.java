@@ -7,6 +7,7 @@ import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -117,10 +118,11 @@ public class VacancyServiceImpl implements VacancyService {
     }
 
     @Override
-    public void toggleVacancyStatus(int id, boolean isActive) {
+    public ResponseEntity<?> toggleVacancyStatus(int id, boolean isActive) {
         Vacancy vacancy = vacancyDao.getVacancyById(id)
                 .orElseThrow(VacancyNotFoundException::new);
         vacancyDao.toggleVacancyStatus(id, isActive);
+        return ResponseEntity.ok("Vacancy status updated successfully");
     }
 
     private VacancyDto convertToDto(Vacancy vacancy) {

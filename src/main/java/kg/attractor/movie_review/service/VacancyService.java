@@ -2,6 +2,7 @@ package kg.attractor.movie_review.service;
 
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.model.Vacancy;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -22,5 +23,5 @@ public interface VacancyService {
 
     void deleteVacancy(int id);
 
-    void toggleVacancyStatus(int id, boolean isActive);
+    ResponseEntity<?> toggleVacancyStatus(int id, boolean isActive);
 }

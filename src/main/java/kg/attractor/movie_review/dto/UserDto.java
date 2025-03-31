@@ -12,13 +12,15 @@ import org.springframework.format.annotation.NumberFormat;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserDto {
-    private int id;
+    private Integer id;
     @NotBlank
     private String name;
     @NotBlank
     private String surname;
     @NotNull
-    private int age;
+    @Positive
+    @Max(100)
+    private Integer age;
     @NotBlank
     @Email
     private String email;

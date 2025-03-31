@@ -2,6 +2,8 @@ package kg.attractor.movie_review.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,11 +14,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RespondedApplicantDto {
-    private int id;
+    private Integer id;
     @NotNull
-    private int resumeId;
+    @Positive
+    private Integer resumeId;
     @NotNull
-    private int vacancyId;
+    @Positive
+    private Integer vacancyId;
     @NotBlank
     private boolean confirmation;
 }

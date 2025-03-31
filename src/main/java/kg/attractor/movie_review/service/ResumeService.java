@@ -14,7 +14,7 @@ public interface ResumeService {
 
     ResumeDto getResumeById(int id);
 
-    int createResume(ResumeDto resumeDto, List<EducationInfo> education, List<WorkExperienceInfo> experience);
+    int createResume(ResumeDto resumeDto);
 
     void updateResume(ResumeDto resumeDto);
 

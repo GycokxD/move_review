@@ -19,8 +19,13 @@ public class VacancyMapper implements RowMapper<Vacancy> {
         vacancy.setExpTo(rs.getInt("exp_to"));
         vacancy.setActive(rs.getBoolean("is_active"));
         vacancy.setAuthorId(rs.getInt("author_id"));
-        vacancy.setCreatedDate(rs.getTimestamp("created_date").toLocalDateTime());
-        vacancy.setUpdatedTime(rs.getTimestamp("update_time").toLocalDateTime());
+        if (rs.getTimestamp("created_date") != null) {
+            vacancy.setCreatedDate(rs.getTimestamp("created_date").toLocalDateTime());
+        }
+        if (rs.getTimestamp("update_time") != null) {
+            vacancy.setUpdatedTime(rs.getTimestamp("update_time").toLocalDateTime());
+        }
+
         return vacancy;
     }
 }

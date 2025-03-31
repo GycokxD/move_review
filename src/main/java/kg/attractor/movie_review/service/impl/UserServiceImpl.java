@@ -131,25 +131,21 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateUser(int userId, UserDto userDto) {
-        User existingUser = userDao.getUserById(userId)
+    public void updateUser (int userId, UserDto userDto) {
+        User existingUser  = userDao.getUserById(userId)
                 .orElseThrow(UserNotFoundException::new);
 
-        if (!existingUser.getEmail().equals(userDto.getEmail()) &&
+        if (!existingUser .getEmail().equals(userDto.getEmail()) &&
                 userDao.haveUserInSystem(userDto.getEmail())) {
             throw new EmailAlreadyExistsException();
         }
 
-        User userToUpdate = new User();
-        userToUpdate.setId(userId);
-        userToUpdate.setName(userDto.getName());
-        userToUpdate.setSurname(userDto.getSurname());
-        userToUpdate.setAge(userDto.getAge());
-        userToUpdate.setEmail(userDto.getEmail());
-        userToUpdate.setPhoneNumber(userDto.getPhoneNumber());
-        userToUpdate.setAvatar(userDto.getAvatar());
-        userToUpdate.setAccountType(existingUser.getAccountType());
+        existingUser .setName(userDto.getName());
+        existingUser .setSurname(userDto.getSurname());
+        existingUser .setAge(userDto.getAge());
+        existingUser .setPhoneNumber(userDto.getPhoneNumber());
+        existingUser .setAvatar(userDto.getAvatar());
 
-        userDao.updateUser(userToUpdate);
+        userDao.updateUser (existingUser );
     }
 }

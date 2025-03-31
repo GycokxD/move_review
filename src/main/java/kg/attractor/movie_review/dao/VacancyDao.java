@@ -98,7 +98,6 @@ public class VacancyDao {
     public void updateVacancy(Vacancy vacancy) {
         String sql = "UPDATE vacancies SET name = ?, description = ?, category_id = ?, salary = ?, " +
                 "exp_from = ?, exp_to = ?, is_active = ?, update_time = ? WHERE id = ?";
-
         jdbcTemplate.update(sql,
                 vacancy.getName(),
                 vacancy.getDescription(),

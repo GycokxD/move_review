@@ -5,6 +5,7 @@ import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -50,9 +51,8 @@ public class VacancyController {
     }
 
     @PatchMapping("{id}/status")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void toggleVacancyStatus(@PathVariable Integer id, @RequestParam boolean isActive) {
-        vacancyService.toggleVacancyStatus(id, isActive);
+    public ResponseEntity<?> toggleVacancyStatus(@PathVariable Integer id, @RequestParam boolean isActive) {
+        return vacancyService.toggleVacancyStatus(id, isActive);
     }
 
     @GetMapping

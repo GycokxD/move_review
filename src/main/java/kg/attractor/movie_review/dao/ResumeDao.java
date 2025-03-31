@@ -74,8 +74,14 @@ public class ResumeDao {
     }
 
     public void deleteResume(int id) {
-        String sql = "DELETE FROM resumes WHERE id = ?";
-        jdbcTemplate.update(sql, id);
+        String deleteEducationSql = "DELETE FROM education_info WHERE resume_id = ?";
+        jdbcTemplate.update(deleteEducationSql, id);
+
+        String deleteWorkExperienceSql = "DELETE FROM work_experience_info WHERE resume_id = ?";
+        jdbcTemplate.update(deleteWorkExperienceSql, id);
+
+        String deleteResumeSql = "DELETE FROM resumes WHERE id = ?";
+        jdbcTemplate.update(deleteResumeSql, id);
     }
 
     public void addEducationInfo(EducationInfo educationInfo) {
@@ -133,5 +139,15 @@ public class ResumeDao {
     public List<Resume> getAllResumes() {
         String sql = "SELECT * FROM resumes";
         return jdbcTemplate.query(sql, new ResumeMapper());
+    }
+
+    public void deleteEducationByResumeId(int resumeId) {
+        String sql = "DELETE FROM education_info WHERE resume_id = ?";
+        jdbcTemplate.update(sql, resumeId);
+    }
+
+    public void deleteWorkExperienceByResumeId(int resumeId) {
+        String sql = "DELETE FROM work_experience_info WHERE resume_id = ?";
+        jdbcTemplate.update(sql, resumeId);
     }
 }

@@ -10,6 +10,7 @@ import kg.attractor.movie_review.service.ResumeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -44,7 +45,7 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
-    public int createResume(ResumeDto resumeDto, List<EducationInfo> education, List<WorkExperienceInfo> experience) {
+    public int createResume(ResumeDto resumeDto) {
         Resume resume = new Resume();
         resume.setApplicantId(resumeDto.getApplicantId());
         resume.setName(resumeDto.getName());
@@ -55,32 +56,41 @@ public class ResumeServiceImpl implements ResumeService {
         resume.setUpdatedTime(resumeDto.getUpdatedTime());
 
         int resumeId = resumeDao.createResume(resume);
-
-        education.forEach(e -> {
+        resumeDto.getEducation().forEach(e -> {
             e.setResumeId(resumeId);
             resumeDao.addEducationInfo(e);
         });
-
-        experience.forEach(e -> {
+        resumeDto.getWorkExperience().forEach(e -> {
             e.setResumeId(resumeId);
             resumeDao.addWorkExperience(e);
         });
-
         return resumeId;
     }
 
     @Override
     public void updateResume(ResumeDto resumeDto) {
-        Resume resume = new Resume();
-        resume.setId(resumeDto.getId());
-        resume.setApplicantId(resumeDto.getApplicantId());
+        Resume resume = resumeDao.getResumeById(resumeDto.getId())
+                .orElseThrow(ResumeNotFoundException::new);
+
         resume.setName(resumeDto.getName());
         resume.setCategoryId(resumeDto.getCategoryId());
         resume.setSalary(resumeDto.getSalary());
         resume.setActive(resumeDto.isActive());
-        resume.setUpdatedTime(resumeDto.getUpdatedTime());
+        resume.setUpdatedTime(LocalDateTime.now());
 
         resumeDao.updateResume(resume);
+
+        resumeDao.deleteEducationByResumeId(resume.getId());
+        resumeDto.getEducation().forEach(e -> {
+            e.setResumeId(resume.getId());
+            resumeDao.addEducationInfo(e);
+        });
+
+        resumeDao.deleteWorkExperienceByResumeId(resume.getId());
+        resumeDto.getWorkExperience().forEach(e -> {
+            e.setResumeId(resume.getId());
+            resumeDao.addWorkExperience(e);
+        });
     }
 
     @Override

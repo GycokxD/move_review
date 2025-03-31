@@ -1,14 +1,13 @@
 package kg.attractor.movie_review.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
 import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -16,15 +15,18 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ResumeDto {
-    private int id;
+    private Integer id;
     @NotNull
-    private int applicantId;
+    @Positive
+    private Integer applicantId;
     @NotBlank
     private String name;
     @NotNull
-    private int categoryId;
+    @PositiveOrZero
+    private Integer categoryId;
     @NotNull
-    private int salary;
+    @PositiveOrZero
+    private Integer salary;
     @NotBlank
     private boolean isActive;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
@@ -32,6 +34,9 @@ public class ResumeDto {
     private LocalDateTime createdDate;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime updatedTime;
-    private List<EducationInfo> education;
-    private List<WorkExperienceInfo> workExperience;
+    @Builder.Default
+    private List<EducationInfo> education = new ArrayList<>();
+    @Builder.Default
+    private List<WorkExperienceInfo> workExperience = new ArrayList<>();
+
 }

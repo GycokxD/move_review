@@ -74,10 +74,9 @@ public class UserController {
 
     @PutMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateUser(
+    public void updateUser (
             @PathVariable Integer id,
             @RequestBody @Valid UserDto userDto) {
-
-        userService.updateUser(id, userDto);
+        userService.updateUser (id, userDto);
     }
 }

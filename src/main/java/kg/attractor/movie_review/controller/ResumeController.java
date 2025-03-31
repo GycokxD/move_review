@@ -19,10 +19,8 @@ public class ResumeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public int createResume(@RequestBody @Valid ResumeDto resumeDto,
-                            @RequestBody List<EducationInfo> education,
-                            @RequestBody List<WorkExperienceInfo> experience) {
-        return resumeService.createResume(resumeDto, education, experience);
+    public int createResume(@RequestBody @Valid ResumeDto resumeDto) {
+        return resumeService.createResume(resumeDto);
     }
 
     @PutMapping("{id}")
