@@ -17,7 +17,7 @@ import java.util.List;
 public class ResumeController {
     private final ResumeService resumeService;
 
-    @PostMapping
+    @PostMapping("add")
     @ResponseStatus(HttpStatus.CREATED)
     public int createResume(@RequestBody @Valid ResumeDto resumeDto) {
         return resumeService.createResume(resumeDto);

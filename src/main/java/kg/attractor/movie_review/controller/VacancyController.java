@@ -31,7 +31,7 @@ public class VacancyController {
         return vacancyService.getActiveVacancies(isActive);
     }
 
-    @PostMapping
+    @PostMapping("add")
     @ResponseStatus(HttpStatus.CREATED)
     public int createVacancy(@RequestBody @Valid VacancyDto vacancyDto) {
         return vacancyService.createVacancy(vacancyDto);
