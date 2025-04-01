@@ -40,7 +40,7 @@ public class UserController {
         return userService.getUserById(id);
     }
 
-    @PostMapping
+    @PostMapping("add")
     public HttpStatus createUser(@RequestBody @Valid UserDto userDto) {
         userService.addUser(userDto);
         return HttpStatus.OK;
