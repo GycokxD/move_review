@@ -1,9 +1,13 @@
 package kg.attractor.movie_review.service.impl;
 
+import kg.attractor.movie_review.dao.CategoryDao;
 import kg.attractor.movie_review.dao.ResumeDao;
+import kg.attractor.movie_review.dao.UserDao;
 import kg.attractor.movie_review.dto.ResumeDto;
 import kg.attractor.movie_review.dto.ResumeRequest;
+import kg.attractor.movie_review.exceptions.CategoryNotFoundException;
 import kg.attractor.movie_review.exceptions.ResumeNotFoundException;
+import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
@@ -19,6 +23,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ResumeServiceImpl implements ResumeService {
     private final ResumeDao resumeDao;
+    private final UserDao userDao;
+    private final CategoryDao categoryDao;
 
     @Override
     public List<ResumeDto> getResumesByCategory(int categoryId) {
@@ -47,6 +53,20 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public int createResume(ResumeRequest resumeRequest) {
+
+        validateWorkExperience(resumeRequest.getWorkExperience());
+
+        if (resumeRequest.getSalary() < 0) {
+            throw new IllegalArgumentException("Salary cannot be negative");
+        }
+
+        if (!categoryDao.existsById(resumeRequest.getCategoryId())) {
+            throw new CategoryNotFoundException();
+        }
+
+        userDao.getUserById(resumeRequest.getApplicantId())
+                .orElseThrow(UserNotFoundException::new);
+
         Resume resume = new Resume();
         resume.setApplicantId(resumeRequest.getApplicantId());
         resume.setName(resumeRequest.getName());
@@ -73,8 +93,19 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public void updateResume(int id, ResumeRequest resumeRequest) {
+
+        validateWorkExperience(resumeRequest.getWorkExperience());
+
         Resume resume = resumeDao.getResumeById(id)
                 .orElseThrow(ResumeNotFoundException::new);
+
+        if (!resume.getApplicantId().equals(resumeRequest.getApplicantId())) {
+            throw new IllegalStateException("Cannot change resume owner");
+        }
+
+        if (!categoryDao.existsById(resumeRequest.getCategoryId())) {
+            throw new CategoryNotFoundException();
+        }
 
         resume.setName(resumeRequest.getName());
         resume.setCategoryId(resumeRequest.getCategoryId());
@@ -122,5 +153,25 @@ public class ResumeServiceImpl implements ResumeService {
         return resumeDao.getAllResumes().stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
+    }
+
+    private void validateWorkExperience(List<WorkExperienceInfo> workExperience) {
+        if (workExperience != null) {
+            for (WorkExperienceInfo exp : workExperience) {
+                if (exp.getYears() == null) {
+                    throw new IllegalArgumentException("Опыт работы не указан");
+                }
+                if (exp.getYears() < 0) {
+                    throw new IllegalArgumentException(
+                            String.format("Опыт работы не может быть отрицательным (указано: %d лет)", exp.getYears())
+                    );
+                }
+                if (exp.getYears() > 50) {
+                    throw new IllegalArgumentException(
+                            String.format("Опыт работы не может превышать 50 лет (указано: %d лет)", exp.getYears())
+                    );
+                }
+            }
+        }
     }
 }
