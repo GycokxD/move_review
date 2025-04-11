@@ -1,0 +1,28 @@
+<#macro layout title active="">
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${title}</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-content">
+            <div class="logo">JobPortal</div>
+            <nav class="nav">
+                <a href="/" class="${(active == 'home')?then('active','')}">Главная</a>
+                <a href="/web/resumes" class="${(active == 'resumes')?then('active','')}">Резюме</a>
+                <a href="/web/vacancies" class="${(active == 'vacancies')?then('active','')}">Вакансии</a>
+                <a href="/web/user/profile" class="${(active == 'profile')?then('active','')}">Профиль</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <#nested>
+    </main>
+</body>
+</html>
+</#macro>
