@@ -27,4 +27,6 @@ public interface UserService {
     List<RespondedApplicantDto> getRespondedApplicantsByVacancyId(int vacancyId);
 
     void updateUser(int userId, UserDto userDto);
+
+    String determineUserType(int userId);
 }

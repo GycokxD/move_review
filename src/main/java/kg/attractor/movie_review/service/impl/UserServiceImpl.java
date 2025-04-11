@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.service.impl;
 
+import kg.attractor.movie_review.dao.ResumeDao;
 import kg.attractor.movie_review.dao.UserDao;
 import kg.attractor.movie_review.dao.VacancyDao;
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
@@ -8,7 +9,9 @@ import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.exceptions.VacancyNotFoundException;
 import kg.attractor.movie_review.model.RespondedApplicant;
+import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.User;
+import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,7 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
     private final UserDao userDao;
     private final VacancyDao vacancyDao;
+    private final ResumeDao resumeDao;
 
     @Override
     public void register(String email, String password, String accountType) {
@@ -144,5 +148,20 @@ public class UserServiceImpl implements UserService {
         existingUser .setAvatar(userDto.getAvatar());
 
         userDao.updateUser (existingUser );
+    }
+
+    @Override
+    public String determineUserType(int userId) {
+        List<Vacancy> userVacancies = vacancyDao.getVacanciesByAuthor(userId);
+        if (!userVacancies.isEmpty()) {
+            return "EMPLOYER";
+        }
+
+        List<Resume> userResumes = resumeDao.getResumesByUserId(userId);
+        if (!userResumes.isEmpty()) {
+            return "APPLICANT";
+        }
+
+        return "APPLICANT";
     }
 }

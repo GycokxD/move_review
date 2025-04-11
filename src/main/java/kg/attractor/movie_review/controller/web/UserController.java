@@ -21,24 +21,28 @@ public class UserController {
     private final ResumeService resumeService;
     private final VacancyService vacancyService;
 
-//    @GetMapping("/profile")
-//    public String profile(Model model, Principal principal) {
-//        UserDto user = userService.getUserByEmail(principal.getName());
-//        model.addAttribute("user", user);
-//
-//        String userType = determineUserType(user);
-//        model.addAttribute("userType", userType);
-//
-//        if ("APPLICANT".equals(userType)) {
-//            model.addAttribute("resumes", resumeService.getResumesByUserId(user.getId()));
-//        } else {
-//            model.addAttribute("vacancies", vacancyService.getVacanciesByAuthor(user.getId()));
-//        }
-//
-//        return "user/profile";
-//    }
+    @GetMapping("/profile")
+    public String profile(Model model, Principal principal) {
+        if (principal == null) {
+            return "redirect:/web/auth/login";
+        }
 
-    @GetMapping("/edit")
+        UserDto user = userService.getUserByEmail(principal.getName());
+        model.addAttribute("user", user);
+
+        String userType = userService.determineUserType(user.getId());
+        model.addAttribute("userType", userType);
+
+        if ("APPLICANT".equals(userType)) {
+            model.addAttribute("resumes", resumeService.getResumesByUserId(user.getId()));
+        } else {
+            model.addAttribute("vacancies", vacancyService.getVacanciesByAuthor(user.getId()));
+        }
+
+        return "user/profile";
+    }
+
+        @GetMapping("/edit")
     public String editProfile(Model model) {
         model.addAttribute("user", userService.getUserById(1));
         return "user/edit";
