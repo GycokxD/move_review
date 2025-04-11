@@ -1,4 +1,4 @@
-insert into users(name, surname, age, email, password, phone_number, avatar, account_type, enabled, role_id)
+insert into users(name, surname, age, email, password, phone_number, avatar, enabled, role_id)
 VALUES (
            'Ivan',
            'Ivanov',
@@ -7,9 +7,8 @@ VALUES (
            '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy',
            '77777',
            'string',
-           'applicant',
            TRUE,
-           (select id from roles where role = 'ADMIN')
+           (select id from roles where role = 'APPLICANT')
        ),
        (
            'Petr',
@@ -19,9 +18,8 @@ VALUES (
            '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy',
            '77577',
            'string',
-           'employer',
            TRUE,
-           (select id from roles where role = 'GUEST')
+           (select id from roles where role = 'EMPLOYER')
        ),
        (
            'User',
@@ -31,9 +29,8 @@ VALUES (
            '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy',
            '77677',
            'string',
-           'applicant',
            TRUE,
-           (select id from roles where role = 'USER')
+           (select id from roles where role = 'APPLICANT')
        );
 
 INSERT INTO contact_types (type)

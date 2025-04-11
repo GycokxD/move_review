@@ -91,7 +91,7 @@ public class UserDao {
     }
 
     public void updateUser(User user) {
-        String sql = "UPDATE users SET name = ?, surname = ?, age = ?, email = ?, phone_number = ?, avatar = ?, account_type = ? " +
+        String sql = "UPDATE users SET name = ?, surname = ?, age = ?, email = ?, phone_number = ?, avatar = ?" +
                 "WHERE id = ?";
 
         jdbcTemplate.update(sql,
@@ -101,7 +101,6 @@ public class UserDao {
                 user.getEmail(),
                 user.getPhoneNumber(),
                 user.getAvatar(),
-                user.getAccountType(),
                 user.getId());
     }
 }

@@ -75,7 +75,6 @@ public class UserServiceImpl implements UserService {
         user.setAge(userDto.getAge());
         user.setPhoneNumber(userDto.getPhoneNumber());
         user.setAvatar(userDto.getAvatar());
-        user.setAccountType(userDto.getAccountType());
 
         userDao.create(user);
     }
@@ -90,7 +89,6 @@ public class UserServiceImpl implements UserService {
         user.setAge(userDto.getAge());
         user.setPhoneNumber(userDto.getPhoneNumber());
         user.setAvatar(userDto.getAvatar());
-        user.setAccountType(userDto.getAccountType());
 
         return userDao.createAndReturnId(user);
     }
@@ -104,7 +102,6 @@ public class UserServiceImpl implements UserService {
                 .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .avatar(user.getAvatar())
-                .accountType(user.getAccountType())
                 .build();
     }
 

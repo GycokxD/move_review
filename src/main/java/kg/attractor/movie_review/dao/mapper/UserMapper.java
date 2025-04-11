@@ -17,7 +17,6 @@ public class UserMapper implements RowMapper<User> {
         user.setAge(rs.getInt("age"));
         user.setSurname(rs.getString("surname"));
         user.setAvatar(rs.getString("avatar"));
-        user.setAccountType(rs.getString("account_type"));
         user.setPhoneNumber(rs.getString("phone_number"));
         return user;
     }

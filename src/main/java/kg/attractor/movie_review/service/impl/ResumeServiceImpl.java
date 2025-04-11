@@ -13,6 +13,7 @@ import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
 import kg.attractor.movie_review.service.ResumeService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ResumeServiceImpl implements ResumeService {
     private final ResumeDao resumeDao;
     private final UserDao userDao;
@@ -53,6 +55,7 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public int createResume(ResumeRequest resumeRequest) {
+        log.info("Создание резюме для пользователя ID: {}", resumeRequest.getApplicantId());
 
         validateWorkExperience(resumeRequest.getWorkExperience());
 
@@ -67,32 +70,39 @@ public class ResumeServiceImpl implements ResumeService {
         userDao.getUserById(resumeRequest.getApplicantId())
                 .orElseThrow(UserNotFoundException::new);
 
-        Resume resume = new Resume();
-        resume.setApplicantId(resumeRequest.getApplicantId());
-        resume.setName(resumeRequest.getName());
-        resume.setCategoryId(resumeRequest.getCategoryId());
-        resume.setSalary(resumeRequest.getSalary());
-        resume.setActive(resumeRequest.getActive());
-        resume.setCreatedDate(LocalDateTime.now());
-        resume.setUpdatedTime(LocalDateTime.now());
+        try {
+            Resume resume = new Resume();
+            resume.setApplicantId(resumeRequest.getApplicantId());
+            resume.setName(resumeRequest.getName());
+            resume.setCategoryId(resumeRequest.getCategoryId());
+            resume.setSalary(resumeRequest.getSalary());
+            resume.setActive(resumeRequest.getActive());
+            resume.setCreatedDate(LocalDateTime.now());
+            resume.setUpdatedTime(LocalDateTime.now());
 
-        int resumeId = resumeDao.createResume(resume);
+            int resumeId = resumeDao.createResume(resume);
 
-        resumeRequest.getEducation().forEach(e -> {
-            e.setResumeId(resumeId);
-            resumeDao.addEducationInfo(e);
-        });
+            resumeRequest.getEducation().forEach(e -> {
+                e.setResumeId(resumeId);
+                resumeDao.addEducationInfo(e);
+            });
 
-        resumeRequest.getWorkExperience().forEach(e -> {
-            e.setResumeId(resumeId);
-            resumeDao.addWorkExperience(e);
-        });
+            resumeRequest.getWorkExperience().forEach(e -> {
+                e.setResumeId(resumeId);
+                resumeDao.addWorkExperience(e);
+            });
 
-        return resumeId;
+            return resumeId;
+        } catch(Exception e) {
+            log.error("Ошибка при создании резюме: {}", e.getMessage(), e);
+            throw e;
+        }
+
     }
 
     @Override
     public void updateResume(int id, ResumeRequest resumeRequest) {
+        log.info("Обновление резюме ID: {}", id);
 
         validateWorkExperience(resumeRequest.getWorkExperience());
 
@@ -130,6 +140,7 @@ public class ResumeServiceImpl implements ResumeService {
 
     @Override
     public void deleteResume(int id) {
+        log.info("Удаление резюме ID: {}", id);
         resumeDao.deleteResume(id);
     }
 

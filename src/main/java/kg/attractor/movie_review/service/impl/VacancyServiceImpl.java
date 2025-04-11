@@ -7,6 +7,7 @@ import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class VacancyServiceImpl implements VacancyService {
     private final VacancyDao vacancyDao;
 
@@ -78,6 +80,8 @@ public class VacancyServiceImpl implements VacancyService {
 
     @Override
     public int createVacancy(VacancyDto vacancyDto) {
+        log.info("Создание резюме");
+
         Vacancy vacancy = new Vacancy();
         vacancy.setName(vacancyDto.getName());
         vacancy.setDescription(vacancyDto.getDescription());
