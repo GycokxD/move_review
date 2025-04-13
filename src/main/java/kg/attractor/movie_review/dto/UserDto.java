@@ -32,4 +32,9 @@ public class UserDto {
     @NumberFormat
     private String phoneNumber;
     private String avatar;
+    @NotNull
+    private boolean enabled;
+
+    @NotNull
+    private Integer roleId;
 }

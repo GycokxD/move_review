@@ -1,11 +1,13 @@
 package kg.attractor.movie_review.controller;
 
 import jakarta.validation.Valid;
+import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,11 +18,27 @@ import java.util.List;
 public class UserController {
     private final UserService userService;
 
-    @PostMapping("register")
-    public HttpStatus register(String email, String password, String accountType) {
-        //TODO registration
-        userService.register(email, password, accountType);
-        return HttpStatus.CREATED;
+    @PostMapping("/register")
+    public ResponseEntity<?> registerUser(@Valid @RequestBody RegistrationDto registrationDto) {
+        if (userService.haveUserInSystem(registrationDto.getEmail())) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("Error: Email is already in use!");
+        }
+
+        UserDto userDto = new UserDto();
+        userDto.setName(registrationDto.getName());
+        userDto.setSurname(registrationDto.getSurname());
+        userDto.setAge(registrationDto.getAge());
+        userDto.setEmail(registrationDto.getEmail());
+        userDto.setPassword(registrationDto.getPassword());
+        userDto.setPhoneNumber(registrationDto.getPhoneNumber());
+
+        userService.register(userDto, registrationDto.getAccountType());
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body("User registered successfully!");
     }
 
     @PostMapping("login")

@@ -14,6 +14,9 @@ import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,10 +28,28 @@ public class UserServiceImpl implements UserService {
     private final UserDao userDao;
     private final VacancyDao vacancyDao;
     private final ResumeDao resumeDao;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
-    public void register(String email, String password, String accountType) {
-        //TODO реализовать логику регистрации
+    public void register(UserDto userDto, String accountType) {
+        if (haveUserInSystem(userDto.getEmail())) {
+            throw new EmailAlreadyExistsException();
+        }
+
+        User user = new User();
+        user.setName(userDto.getName());
+        user.setSurname(userDto.getSurname());
+        user.setAge(userDto.getAge());
+        user.setEmail(userDto.getEmail());
+        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        user.setPhoneNumber(userDto.getPhoneNumber());
+        user.setAvatar(userDto.getAvatar());
+        user.setEnabled(true);
+
+        String role = "APPLICANT".equalsIgnoreCase(accountType) ? "APPLICANT" : "EMPLOYER";
+        user.setRoleId(role.equals("APPLICANT") ? 2 : 1);
+
+        userDao.create(user);
     }
 
     @Override
@@ -163,5 +184,22 @@ public class UserServiceImpl implements UserService {
         }
 
         return "APPLICANT";
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        User user = userDao.getUserByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+
+        return org.springframework.security.core.userdetails.User.builder()
+                .username(user.getEmail())
+                .password(user.getPassword())
+                .roles(determineUserType(user.getId()))
+                .build();
+    }
+
+    @Override
+    public boolean haveUserInSystem(String email) {
+        return userDao.haveUserInSystem(email);
     }
 }

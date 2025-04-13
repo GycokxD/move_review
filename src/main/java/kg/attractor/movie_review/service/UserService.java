@@ -2,11 +2,13 @@ package kg.attractor.movie_review.service;
 
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
+import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
 
-public interface UserService {
-    void register(String email, String password, String accountType);
+public interface UserService extends UserDetailsService {
+
+    void register(UserDto userDto, String accountType);
 
     void login(String email, String password);
 
@@ -29,4 +31,6 @@ public interface UserService {
     void updateUser(int userId, UserDto userDto);
 
     String determineUserType(int userId);
+
+    boolean haveUserInSystem(String email);
 }
