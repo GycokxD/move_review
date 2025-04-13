@@ -23,7 +23,7 @@
                     <div class="resume-item">
                         <div>
                             <h4>${resume.name!""}</h4>
-                            <p>Дата обновления: ${(resume.updatedTime?date)!""}</p>
+                            <p>Дата обновления: ${(resume.updatedTime!"Нет данных")}</p>
                         </div>
                         <div class="actions">
                             <a href="#" class="btn btn-primary">Обновить</a>
