@@ -51,27 +51,19 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/vacancies/**").hasAuthority("EMPLOYER")
-                        .requestMatchers(HttpMethod.PUT, "/api/vacancies/**").hasAuthority("EMPLOYER")
-                        .requestMatchers(HttpMethod.DELETE, "/api/vacancies/**").hasAuthority("EMPLOYER")
-                        .requestMatchers(HttpMethod.POST, "/api/resumes/**").hasAuthority("APPLICANT")
-                        .requestMatchers(HttpMethod.PUT, "/api/resumes/**").hasAuthority("APPLICANT")
-                        .requestMatchers(HttpMethod.DELETE, "/api/resumes/**").hasAuthority("APPLICANT")
-                        .requestMatchers(
-                                "/web/resumes/create",
-                                "/web/resumes/*/edit",
-                                "/web/resumes/*/delete"
-                        ).hasAuthority("APPLICANT")
-                        .requestMatchers(
-                                "/web/vacancies/create",
-                                "/web/vacancies/*/edit",
-                                "/web/vacancies/*/delete"
-                        ).hasAuthority("EMPLOYER")
-                        .requestMatchers(
-                                "/web/user/**",
-                                "/web/resumes/**",
-                                "/web/vacancies/**"
-                        ).authenticated()
+//                        .requestMatchers(HttpMethod.POST, "/api/vacancies/**").hasAuthority("EMPLOYER")
+//                        .requestMatchers(HttpMethod.PUT, "/api/vacancies/**").hasAuthority("EMPLOYER")
+//                        .requestMatchers(HttpMethod.DELETE, "/api/vacancies/**").hasAuthority("EMPLOYER")
+//                        .requestMatchers(HttpMethod.POST, "/api/resumes/**").hasAuthority("APPLICANT")
+//                        .requestMatchers(HttpMethod.PUT, "/api/resumes/**").hasAuthority("APPLICANT")
+//                        .requestMatchers(HttpMethod.DELETE, "/api/resumes/**").hasAuthority("APPLICANT")
+//                        .requestMatchers("/web/resumes/**").hasAuthority("APPLICANT")
+//                        .requestMatchers("/web/vacancies/**").hasAuthority("EMPLOYER")
+//                        .requestMatchers(
+//                                "/web/user/**",
+//                                "/web/resumes/**",
+//                                "/web/vacancies/**"
+//                        ).authenticated()
                         .anyRequest().permitAll()
                 )
                 .formLogin(form -> form
