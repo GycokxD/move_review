@@ -1,6 +1,7 @@
 package kg.attractor.movie_review.controller.web;
 
 
+import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.service.CategoryService;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -36,7 +38,12 @@ public class VacancyController {
     }
 
     @PostMapping("/create")
-    public String createVacancy(@ModelAttribute VacancyDto vacancyDto, Authentication authentication) {
+    public String createVacancy(@ModelAttribute @Valid VacancyDto vacancyDto, BindingResult bindingResult, Authentication authentication, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("categories", categoryService.getAllCategories());
+            return "vacancy/create";
+        }
+
         UserDto user = userService.getUserByEmail(authentication.getName());
         vacancyDto.setAuthorId(user.getId());
         vacancyService.createVacancy(vacancyDto);

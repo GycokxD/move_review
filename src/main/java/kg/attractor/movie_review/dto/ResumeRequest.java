@@ -16,27 +16,24 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ResumeRequest {
-    @NotBlank
-    @Size(max = 100)
+    @NotBlank(message = "Название обязательно")
     private String name;
 
-    @NotNull
-    @PositiveOrZero
+    @NotNull(message = "Категория обязательна")
     private Integer categoryId;
 
-    @NotNull
-    @PositiveOrZero
+    @NotNull(message = "Зарплата обязательна")
+    @PositiveOrZero(message = "Зарплата не может быть отрицательной")
     private Integer salary;
 
-    @NotNull
+    @NotNull(message = "Статус активности обязателен")
     private Boolean active;
 
     @Valid
-    @NotEmpty
-    private List<EducationInfo> education;
+    @NotEmpty(message = "Добавьте хотя бы одно место работы")
+    private List<WorkExperienceInfo> workExperience;
 
     @Valid
-    @NotEmpty
-    @Size(min = 1, message = "Необходимо указать хотя бы один пункт опыта работы")
-    private List<WorkExperienceInfo> workExperience;
+    @NotEmpty(message = "Добавьте информацию об образовании")
+    private List<EducationInfo> education;
 }

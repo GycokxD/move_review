@@ -39,14 +39,18 @@ public class ResumeController {
     }
 
     @PostMapping("/create")
-    public String createResume(@Valid @ModelAttribute ResumeRequest request,
-                               BindingResult bindingResult,
-                               Authentication authentication,
-                               RedirectAttributes redirectAttributes) {
+    public String createResume(
+            @Valid @ModelAttribute("resumeRequest") ResumeRequest request,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        model.addAttribute("categories", categoryService.getAllCategories());
 
         if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("errors", bindingResult.getAllErrors());
-            return "redirect:/web/resumes/create";
+            model.addAttribute("errors", bindingResult.getAllErrors());
+            return "resume/create";
         }
 
         try {
