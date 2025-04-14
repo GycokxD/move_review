@@ -43,7 +43,7 @@
                     <div class="vacancy-item">
                         <div>
                             <h4>${vacancy.name!""}</h4>
-                            <p>Дата обновления: ${(vacancy.updatedTime?date)!""}</p>
+                            <p>Дата обновления: ${(vacancy.updatedTime!"Нет данных")}</p>
                         </div>
                         <div class="actions">
                             <a href="#" class="btn btn-primary">Обновить</a>

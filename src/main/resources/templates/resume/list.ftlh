@@ -25,6 +25,6 @@
             <p>Резюме не найдены</p>
         </#if>
 
-        <a href="/resumes/create" class="btn btn-primary">Создать новое резюме</a>
+        <a href="/web/resumes/create" class="btn btn-primary">Создать новое резюме</a>
     </div>
 </@layout.layout>
