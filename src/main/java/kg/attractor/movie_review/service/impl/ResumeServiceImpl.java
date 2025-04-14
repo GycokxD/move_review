@@ -151,21 +151,20 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     private void validateWorkExperience(List<WorkExperienceInfo> workExperience) {
-        if (workExperience != null) {
-            for (WorkExperienceInfo exp : workExperience) {
-                if (exp.getYears() == null) {
-                    throw new IllegalArgumentException("Опыт работы не указан");
-                }
-                if (exp.getYears() < 0) {
-                    throw new IllegalArgumentException(
-                            String.format("Опыт работы не может быть отрицательным (указано: %d лет)", exp.getYears())
-                    );
-                }
-                if (exp.getYears() > 50) {
-                    throw new IllegalArgumentException(
-                            String.format("Опыт работы не может превышать 50 лет (указано: %d лет)", exp.getYears())
-                    );
-                }
+        if (workExperience == null || workExperience.isEmpty()) {
+            throw new IllegalArgumentException("Опыт работы не указан");
+        }
+
+        for (WorkExperienceInfo exp : workExperience) {
+            if (exp.getYears() == null || exp.getYears() < 0) {
+                throw new IllegalArgumentException(
+                        "Опыт работы должен быть положительным числом"
+                );
+            }
+            if (exp.getCompanyName() == null || exp.getCompanyName().isBlank()) {
+                throw new IllegalArgumentException(
+                        "Название компании обязательно"
+                );
             }
         }
     }

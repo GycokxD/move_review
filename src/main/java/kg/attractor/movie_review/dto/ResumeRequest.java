@@ -37,5 +37,6 @@ public class ResumeRequest {
 
     @Valid
     @NotEmpty
+    @Size(min = 1, message = "Необходимо указать хотя бы один пункт опыта работы")
     private List<WorkExperienceInfo> workExperience;
 }

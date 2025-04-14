@@ -3,6 +3,7 @@ package kg.attractor.movie_review.controller.web;
 
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.dto.VacancyDto;
+import kg.attractor.movie_review.service.CategoryService;
 import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class VacancyController {
     private final VacancyService vacancyService;
     private final UserService userService;
+    private final CategoryService categoryService;
 
     @GetMapping
     public String listVacancies(Model model, Authentication authentication) {
@@ -28,6 +30,8 @@ public class VacancyController {
 
     @GetMapping("/create")
     public String showCreateForm(Model model) {
+        model.addAttribute("vacancyDto", new VacancyDto());
+        model.addAttribute("categories", categoryService.getAllCategories());
         return "vacancy/create";
     }
 

@@ -15,14 +15,17 @@
             </div>
 
             <div class="form-group">
-                <label for="category">Категория:</label>
-                <select id="category" name="categoryId" class="form-control" required>
-                    <option value="">Выберите категорию</option>
-                    <#list categories as category>
-                        <option value="${category.id}">${category.name}</option>
-                    </#list>
-                </select>
-            </div>
+                            <label for="category">Категория:</label>
+                            <select id="category" name="categoryId" class="form-control" required>
+                                <#if categories?? && categories?size gt 0>
+                                    <#list categories as category>
+                                        <option value="${category.id}">${category.name}</option>
+                                    </#list>
+                                <#else>
+                                    <option disabled>Нет доступных категорий</option>
+                                </#if>
+                            </select>
+                        </div>
 
             <div class="form-group">
                 <label for="salary">Зарплата:</label>
