@@ -4,11 +4,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
-import lombok.*;
-import org.springframework.format.annotation.DateTimeFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -16,10 +16,6 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ResumeRequest {
-    @NotNull
-    @Positive
-    private Integer applicantId;
-
     @NotBlank
     @Size(max = 100)
     private String name;
@@ -35,14 +31,11 @@ public class ResumeRequest {
     @NotNull
     private Boolean active;
 
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime updatedTime;
+    @Valid
+    @NotEmpty
+    private List<EducationInfo> education;
 
     @Valid
-    @Builder.Default
-    private List<EducationInfo> education = new ArrayList<>();
-
-    @Valid
-    @Builder.Default
-    private List<WorkExperienceInfo> workExperience = new ArrayList<>();
+    @NotEmpty
+    private List<WorkExperienceInfo> workExperience;
 }

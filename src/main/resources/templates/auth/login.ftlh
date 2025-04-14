@@ -22,32 +22,11 @@
                        placeholder="Введите пароль" required>
             </div>
 
-            <div class="form-group">
-                <label>
-                    <input type="checkbox" name="remember-me"> Запомнить меня
-                </label>
-            </div>
-
             <button type="submit" class="btn btn-primary">Войти</button>
 
             <div class="mt-3">
                 <p>Ещё нет аккаунта? <a href="/web/auth/register">Зарегистрироваться</a></p>
-                <p><a href="/web/auth/forgot-password">Забыли пароль?</a></p>
             </div>
         </form>
     </div>
-
-    <style>
-        .alert-danger {
-            color: #721c24;
-            background-color: #f8d7da;
-            border-color: #f5c6cb;
-            padding: 10px;
-            margin-bottom: 15px;
-            border-radius: 4px;
-        }
-        .mt-3 {
-            margin-top: 15px;
-        }
-    </style>
 </@layout.layout>

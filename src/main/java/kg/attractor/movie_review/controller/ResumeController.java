@@ -3,11 +3,14 @@ package kg.attractor.movie_review.controller;
 import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.ResumeDto;
 import kg.attractor.movie_review.dto.ResumeRequest;
+import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.model.EducationInfo;
 import kg.attractor.movie_review.model.WorkExperienceInfo;
 import kg.attractor.movie_review.service.ResumeService;
+import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,11 +20,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ResumeController {
     private final ResumeService resumeService;
+    private final UserService userService;
 
     @PostMapping("add")
     @ResponseStatus(HttpStatus.CREATED)
-    public int createResume(@RequestBody @Valid ResumeRequest resumeRequest) {
-        return resumeService.createResume(resumeRequest);
+    public int createResume(@RequestBody @Valid ResumeRequest resumeRequest,
+                            Authentication authentication) {
+        UserDto user = userService.getUserByEmail(authentication.getName());
+        return resumeService.createResume(resumeRequest, user.getId());
     }
 
     @PutMapping("{id}")

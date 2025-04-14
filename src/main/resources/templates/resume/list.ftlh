@@ -3,6 +3,10 @@
     <div class="card">
         <h2>Список резюме</h2>
 
+        <#if userType == "APPLICANT">
+            <a href="/web/resumes/create" class="btn btn-primary">Создать новое резюме</a>
+        </#if>
+
         <#if resumes?? && resumes?size gt 0>
             <div class="resume-list">
                 <#list resumes as resume>
@@ -13,10 +17,16 @@
                             <p>Статус: <#if resume.active>Активно<#else>Неактивно</#if></p>
                         </div>
                         <div class="actions">
-                            <a href="/resumes/${resume.id}" class="btn btn-primary">Просмотр</a>
-                            <form action="/resumes/${resume.id}/delete" method="post">
-                                <button type="submit" class="btn btn-danger">Удалить</button>
-                            </form>
+                            <#if userType == "APPLICANT">
+                                <a href="/web/resumes/${resume.id}/edit" class="btn btn-primary">Редактировать</a>
+                                <form action="/web/resumes/${resume.id}/delete" method="post">
+                                    <button type="submit" class="btn btn-danger">Удалить</button>
+                                </form>
+                            <#elseif userType == "EMPLOYER">
+                                <form action="/web/resumes/${resume.id}/invite" method="post">
+                                    <button type="submit" class="btn btn-primary">Пригласить</button>
+                                </form>
+                            </#if>
                         </div>
                     </div>
                 </#list>
@@ -24,7 +34,5 @@
         <#else>
             <p>Резюме не найдены</p>
         </#if>
-
-        <a href="/web/resumes/create" class="btn btn-primary">Создать новое резюме</a>
     </div>
 </@layout.layout>

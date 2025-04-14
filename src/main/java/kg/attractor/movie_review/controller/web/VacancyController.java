@@ -1,27 +1,53 @@
 package kg.attractor.movie_review.controller.web;
 
 
+import kg.attractor.movie_review.dto.UserDto;
+import kg.attractor.movie_review.dto.VacancyDto;
+import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/web/vacancies")
 @RequiredArgsConstructor
 public class VacancyController {
     private final VacancyService vacancyService;
+    private final UserService userService;
 
     @GetMapping
-    public String listVacancies(Model model) {
+    public String listVacancies(Model model, Authentication authentication) {
         model.addAttribute("vacancies", vacancyService.getAllVacancies());
+        model.addAttribute("userType",
+                userService.determineUserType(userService.getUserByEmail(authentication.getName()).getId()));
         return "vacancy/list";
     }
 
     @GetMapping("/create")
-    public String createVacancy() {
+    public String showCreateForm(Model model) {
         return "vacancy/create";
+    }
+
+    @PostMapping("/create")
+    public String createVacancy(@ModelAttribute VacancyDto vacancyDto, Authentication authentication) {
+        UserDto user = userService.getUserByEmail(authentication.getName());
+        vacancyDto.setAuthorId(user.getId());
+        vacancyService.createVacancy(vacancyDto);
+        return "redirect:/web/vacancies";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String showEditForm(@PathVariable int id, Model model) {
+        model.addAttribute("vacancy", vacancyService.getVacancyById(id));
+        return "vacancy/edit";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateVacancy(@PathVariable int id, @ModelAttribute VacancyDto vacancyDto) {
+        vacancyService.updateVacancy(id, vacancyDto);
+        return "redirect:/web/vacancies";
     }
 }

@@ -1,12 +1,14 @@
 package kg.attractor.movie_review.model;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class Resume {
     private Integer id;
     private Integer applicantId;

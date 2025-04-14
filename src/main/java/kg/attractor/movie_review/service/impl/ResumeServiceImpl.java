@@ -54,50 +54,37 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
-    public int createResume(ResumeRequest resumeRequest) {
-        log.info("Создание резюме для пользователя ID: {}", resumeRequest.getApplicantId());
+    public int createResume(ResumeRequest request, int applicantId) {
+        validateWorkExperience(request.getWorkExperience());
 
-        validateWorkExperience(resumeRequest.getWorkExperience());
-
-        if (resumeRequest.getSalary() < 0) {
-            throw new IllegalArgumentException("Salary cannot be negative");
-        }
-
-        if (!categoryDao.existsById(resumeRequest.getCategoryId())) {
+        if (!categoryDao.existsById(request.getCategoryId())) {
             throw new CategoryNotFoundException();
         }
 
-        userDao.getUserById(resumeRequest.getApplicantId())
+        userDao.getUserById(applicantId)
                 .orElseThrow(UserNotFoundException::new);
 
-        try {
-            Resume resume = new Resume();
-            resume.setApplicantId(resumeRequest.getApplicantId());
-            resume.setName(resumeRequest.getName());
-            resume.setCategoryId(resumeRequest.getCategoryId());
-            resume.setSalary(resumeRequest.getSalary());
-            resume.setActive(resumeRequest.getActive());
-            resume.setCreatedDate(LocalDateTime.now());
-            resume.setUpdatedTime(LocalDateTime.now());
+        Resume resume = convertToEntity(request, applicantId);
+        int resumeId = resumeDao.createResume(resume);
 
-            int resumeId = resumeDao.createResume(resume);
+        saveEducation(resumeId, request.getEducation());
+        saveWorkExperience(resumeId, request.getWorkExperience());
 
-            resumeRequest.getEducation().forEach(e -> {
-                e.setResumeId(resumeId);
-                resumeDao.addEducationInfo(e);
-            });
+        return resumeId;
+    }
 
-            resumeRequest.getWorkExperience().forEach(e -> {
-                e.setResumeId(resumeId);
-                resumeDao.addWorkExperience(e);
-            });
+    private void saveEducation(int resumeId, List<EducationInfo> education) {
+        education.forEach(e -> {
+            e.setResumeId(resumeId);
+            resumeDao.addEducationInfo(e);
+        });
+    }
 
-            return resumeId;
-        } catch(Exception e) {
-            log.error("Ошибка при создании резюме: {}", e.getMessage(), e);
-            throw e;
-        }
-
+    private void saveWorkExperience(int resumeId, List<WorkExperienceInfo> workExperience) {
+        workExperience.forEach(we -> {
+            we.setResumeId(resumeId);
+            resumeDao.addWorkExperience(we);
+        });
     }
 
     @Override
@@ -109,9 +96,6 @@ public class ResumeServiceImpl implements ResumeService {
         Resume resume = resumeDao.getResumeById(id)
                 .orElseThrow(ResumeNotFoundException::new);
 
-        if (!resume.getApplicantId().equals(resumeRequest.getApplicantId())) {
-            throw new IllegalStateException("Cannot change resume owner");
-        }
 
         if (!categoryDao.existsById(resumeRequest.getCategoryId())) {
             throw new CategoryNotFoundException();
@@ -184,5 +168,17 @@ public class ResumeServiceImpl implements ResumeService {
                 }
             }
         }
+    }
+
+    private Resume convertToEntity(ResumeRequest request, int applicantId) {
+        return Resume.builder()
+                .applicantId(applicantId)
+                .name(request.getName())
+                .categoryId(request.getCategoryId())
+                .salary(request.getSalary())
+                .isActive(request.getActive())
+                .createdDate(LocalDateTime.now())
+                .updatedTime(LocalDateTime.now())
+                .build();
     }
 }
