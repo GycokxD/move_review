@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.exceptions.advice;
 
+import jakarta.servlet.http.HttpServletRequest;
 import kg.attractor.movie_review.exceptions.ErrorResponseBody;
 import kg.attractor.movie_review.service.ErrorService;
 import lombok.RequiredArgsConstructor;
@@ -7,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,24 +23,34 @@ public class GlobalControllerAdvice {
     private final ErrorService errorService;
 
     @ExceptionHandler(NoSuchElementException.class)
-    public ErrorResponseBody handleNoSuchElementException(NoSuchElementException e) {
-        return errorService.makeResponse(e);
+    public String handleNoSuchElementException(Model model, HttpServletRequest request) {
+        model.addAttribute("status", HttpStatus.NOT_FOUND.value());
+        model.addAttribute("reason", HttpStatus.NOT_FOUND.getReasonPhrase());
+        model.addAttribute("details", request);
+        return "errors/error";
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponseBody> validationHandler(MethodArgumentNotValidException e) {
-        return new ResponseEntity<>(errorService.MakeResponse(e.getBindingResult()), HttpStatus.BAD_REQUEST);
+    public String validationHandler(Model model, HttpServletRequest request) {
+        model.addAttribute("status", HttpStatus.BAD_REQUEST.value());
+        model.addAttribute("reason", HttpStatus.BAD_REQUEST.getReasonPhrase());
+        model.addAttribute("details", request);
+        return "errors/error";
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
-    public ResponseEntity<ErrorResponseBody> handleUsernameNotFoundException(UsernameNotFoundException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponseBody("Authentication failed", Map.of("error", List.of(e.getMessage()))));
+    public String handleUsernameNotFoundException(Model model, HttpServletRequest request) {
+        model.addAttribute("status", HttpStatus.UNAUTHORIZED.value());
+        model.addAttribute("reason", HttpStatus.UNAUTHORIZED.getReasonPhrase());
+        model.addAttribute("details", request);
+        return "errors/error";
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ErrorResponseBody> handleAuthenticationException(AuthenticationException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorResponseBody("Authentication failed", Map.of("error", List.of("Invalid credentials"))));
+    public String handleAuthenticationException(Model model, HttpServletRequest request) {
+        model.addAttribute("status", HttpStatus.UNAUTHORIZED.value());
+        model.addAttribute("reason", HttpStatus.UNAUTHORIZED.getReasonPhrase());
+        model.addAttribute("details", request);
+        return "errors/error";
     }
 }
