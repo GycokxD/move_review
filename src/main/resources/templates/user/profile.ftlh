@@ -4,17 +4,17 @@
         <h2>Личный кабинет <#if userType == "APPLICANT">Соискателя<#else>Работодателя</#if></h2>
 
         <div class="user-info">
+        <#if user.avatar??>
+             <img src="/images/avatars/${user.avatar}"
+                 alt="Аватар профиля"
+                 style="width: 150px; height: 150px; border-radius: 50%;">
+        </#if>
             <h3>${user.name!""} ${user.surname!""}</h3>
             <#if user.age??>
                 <p>Возраст: ${user.age}</p>
             </#if>
             <p>Email: ${user.email!""}</p>
             <p>Телефон: ${user.phoneNumber!""}</p>
-            <#if user.avatar??>
-                <img src="/uploads/${user.avatar}"
-                     alt="Аватар"
-                     class="profile-avatar">
-            </#if>
         </div>
             <a href="/web/user/edit" class="btn btn-primary">Редактировать профиль</a>
 

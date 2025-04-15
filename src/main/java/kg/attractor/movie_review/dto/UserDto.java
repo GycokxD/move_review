@@ -33,9 +33,11 @@ public class UserDto {
     @NumberFormat
     private String phoneNumber;
 
+    @NotNull
     private MultipartFile avatarFile;
 
     private String avatar;
+
     @NotNull
     private boolean enabled;
 

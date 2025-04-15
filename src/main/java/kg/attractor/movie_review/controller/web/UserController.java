@@ -25,6 +25,7 @@ public class UserController {
     private final UserService userService;
     private final ResumeService resumeService;
     private final VacancyService vacancyService;
+    private final FileUtil fileUtil;
 
     @GetMapping("/profile")
     public String profile(Model model, Principal principal) {
@@ -66,18 +67,19 @@ public class UserController {
 
             if (!userDto.getAvatarFile().isEmpty()) {
                 if (currentUser.getAvatar() != null) {
-                    FileUtil.deleteAvatar(currentUser.getAvatar());
+                    fileUtil.deleteAvatar(currentUser.getAvatar());
                 }
 
-                String newAvatar = FileUtil.saveAvatar(userDto.getAvatarFile());
+                String newAvatar = fileUtil.saveAvatar(userDto.getAvatarFile());
                 userDto.setAvatar(newAvatar);
+            } else {
+                userDto.setAvatar(currentUser.getAvatar());
             }
 
             userService.updateUser(currentUser.getId(), userDto);
             redirectAttributes.addFlashAttribute("success", "Профиль успешно обновлен");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            e.printStackTrace();
         }
 
         return "redirect:/web/user/edit";
