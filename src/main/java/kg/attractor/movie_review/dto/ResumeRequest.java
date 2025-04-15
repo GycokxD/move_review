@@ -27,7 +27,7 @@ public class ResumeRequest {
     private Integer salary;
 
     @NotNull(message = "Статус активности обязателен")
-    private Boolean active;
+    private boolean active;
 
     @Valid
     @NotEmpty(message = "Добавьте хотя бы одно место работы")

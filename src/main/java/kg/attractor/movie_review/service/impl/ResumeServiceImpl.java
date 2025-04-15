@@ -104,7 +104,7 @@ public class ResumeServiceImpl implements ResumeService {
         resume.setName(resumeRequest.getName());
         resume.setCategoryId(resumeRequest.getCategoryId());
         resume.setSalary(resumeRequest.getSalary());
-        resume.setActive(resumeRequest.getActive());
+        resume.setActive(resumeRequest.isActive());
         resume.setUpdatedTime(LocalDateTime.now());
 
         resumeDao.updateResume(resume);
@@ -120,6 +120,32 @@ public class ResumeServiceImpl implements ResumeService {
             e.setResumeId(resume.getId());
             resumeDao.addWorkExperience(e);
         });
+    }
+
+    @Override
+    public void updateResume(int id, ResumeRequest request, int userId) {
+        Resume existing = resumeDao.getResumeById(id)
+                .orElseThrow(ResumeNotFoundException::new);
+
+        existing.setName(request.getName());
+        existing.setCategoryId(request.getCategoryId());
+        existing.setSalary(request.getSalary());
+        existing.setActive(request.isActive());
+        existing.setUpdatedTime(LocalDateTime.now());
+
+        resumeDao.deleteEducationByResumeId(id);
+        request.getEducation().forEach(edu -> {
+            edu.setResumeId(id);
+            resumeDao.addEducationInfo(edu);
+        });
+
+        resumeDao.deleteWorkExperienceByResumeId(id);
+        request.getWorkExperience().forEach(work -> {
+            work.setResumeId(id);
+            resumeDao.addWorkExperience(work);
+        });
+
+        resumeDao.updateResume(existing);
     }
 
     @Override
@@ -175,7 +201,7 @@ public class ResumeServiceImpl implements ResumeService {
                 .name(request.getName())
                 .categoryId(request.getCategoryId())
                 .salary(request.getSalary())
-                .isActive(request.getActive())
+                .isActive(request.isActive())
                 .createdDate(LocalDateTime.now())
                 .updatedTime(LocalDateTime.now())
                 .build();

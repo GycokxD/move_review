@@ -67,13 +67,39 @@ public class VacancyController {
 
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable int id, Model model) {
-        model.addAttribute("vacancy", vacancyService.getVacancyById(id));
+        VacancyDto vacancy = vacancyService.getVacancyById(id);
+        model.addAttribute("vacancy", vacancy);
+        model.addAttribute("categories", categoryService.getAllCategories());
         return "vacancy/edit";
     }
 
     @PostMapping("/{id}/edit")
-    public String updateVacancy(@PathVariable int id, @ModelAttribute VacancyDto vacancyDto) {
-        vacancyService.updateVacancy(id, vacancyDto);
+    public String updateVacancy(
+            @PathVariable int id,
+            @Valid @ModelAttribute("vacancy") VacancyDto vacancyDto,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes,
+            Authentication authentication) {
+
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errors", bindingResult.getAllErrors());
+            return "redirect:/web/vacancies/" + id + "/edit";
+        }
+
+        try {
+            UserDto user = userService.getUserByEmail(authentication.getName());
+            vacancyDto.setAuthorId(user.getId());
+
+            if (vacancyDto.getExpFrom() > vacancyDto.getExpTo()) {
+                throw new IllegalArgumentException("Опыт 'от' не может быть больше опыта 'до'");
+            }
+
+            vacancyService.updateVacancy(id, vacancyDto);
+            redirectAttributes.addFlashAttribute("success", "Вакансия успешно обновлена!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
         return "redirect:/web/vacancies";
     }
 }

@@ -19,6 +19,8 @@ public interface ResumeService {
 
     void updateResume(int id, ResumeRequest resumeRequest);
 
+    void updateResume(int id, ResumeRequest request, int userId);
+
     void deleteResume(int id);
 
     List<ResumeDto> getAllResumes();
