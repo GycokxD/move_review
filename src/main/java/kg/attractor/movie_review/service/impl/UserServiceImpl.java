@@ -3,6 +3,7 @@ package kg.attractor.movie_review.service.impl;
 import kg.attractor.movie_review.dao.ResumeDao;
 import kg.attractor.movie_review.dao.UserDao;
 import kg.attractor.movie_review.dao.VacancyDao;
+import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
@@ -33,23 +34,45 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public void register(UserDto userDto, String accountType) {
-        if (haveUserInSystem(userDto.getEmail())) {
+    public void register(RegistrationDto registrationDto, String accountType) {
+        if (haveUserInSystem(registrationDto.getEmail())) {
             throw new EmailAlreadyExistsException();
         }
 
         User user = new User();
-        user.setName(userDto.getName());
-        user.setSurname(userDto.getSurname());
-        user.setAge(userDto.getAge());
-        user.setEmail(userDto.getEmail());
-        user.setPassword(passwordEncoder.encode(userDto.getPassword()));
-        user.setPhoneNumber(userDto.getPhoneNumber());
-        user.setAvatar(userDto.getAvatar());
+        user.setName(registrationDto.getName());
+        user.setSurname(registrationDto.getSurname());
+        user.setAge(registrationDto.getAge());
+        user.setEmail(registrationDto.getEmail());
+        user.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
+        user.setPhoneNumber(registrationDto.getPhoneNumber());
         user.setEnabled(true);
 
         String role = "APPLICANT".equalsIgnoreCase(accountType) ? "APPLICANT" : "EMPLOYER";
         user.setRoleId(role.equals("APPLICANT") ? 2 : 1);
+
+        userDao.create(user);
+    }
+
+    @Override
+    public void register(RegistrationDto registrationDto) {
+        if (haveUserInSystem(registrationDto.getEmail())) {
+            throw new EmailAlreadyExistsException();
+        }
+
+        User user = new User();
+        user.setName(registrationDto.getName());
+        user.setSurname(registrationDto.getSurname());
+        user.setAge(registrationDto.getAge());
+        user.setEmail(registrationDto.getEmail());
+        user.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
+        user.setPhoneNumber(registrationDto.getPhoneNumber());
+        user.setEnabled(true);
+
+        String role = registrationDto.getAccountType().equalsIgnoreCase("EMPLOYER")
+                ? "EMPLOYER"
+                : "APPLICANT";
+        user.setRoleId(role.equals("EMPLOYER") ? 1 : 2);
 
         userDao.create(user);
     }

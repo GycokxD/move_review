@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.service;
 
+import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -8,7 +9,9 @@ import java.util.List;
 
 public interface UserService extends UserDetailsService {
 
-    void register(UserDto userDto, String accountType);
+    void register(RegistrationDto registrationDto, String accountType);
+
+    void register(RegistrationDto registrationDto);
 
     void login(String email, String password);
 

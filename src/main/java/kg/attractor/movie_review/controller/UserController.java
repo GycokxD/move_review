@@ -34,7 +34,7 @@ public class UserController {
         userDto.setPassword(registrationDto.getPassword());
         userDto.setPhoneNumber(registrationDto.getPhoneNumber());
 
-        userService.register(userDto, registrationDto.getAccountType());
+        userService.register(registrationDto, registrationDto.getAccountType());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
