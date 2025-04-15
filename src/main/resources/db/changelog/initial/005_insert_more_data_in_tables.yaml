@@ -1,0 +1,61 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert_sample_data
+      author: DENISTRONIN
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO users (name, surname, age, email, password, phone_number, avatar, enabled, role_id) VALUES
+              ('Алексей', 'Иванов', 28, 'applicant1@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7001112233', 'avatar1.jpg', true, (SELECT id FROM roles WHERE role = 'APPLICANT')),
+              ('Мария', 'Петрова', 32, 'applicant2@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7002223344', 'avatar2.jpg', true, (SELECT id FROM roles WHERE role = 'APPLICANT')),
+              ('Дмитрий', 'Сидоров', 25, 'applicant3@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7003334455', 'avatar3.jpg', true, (SELECT id FROM roles WHERE role = 'APPLICANT')),
+              ('Ольга', 'Смирнова', 30, 'applicant4@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7004445566', 'avatar4.jpg', true, (SELECT id FROM roles WHERE role = 'APPLICANT')),
+              ('Иван', 'Кузнецов', 27, 'applicant5@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7005556677', 'avatar5.jpg', true, (SELECT id FROM roles WHERE role = 'APPLICANT')),
+
+              ('TechCorp', 'test', 2, 'employer1@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7006667788', 'company1.jpg', true, (SELECT id FROM roles WHERE role = 'EMPLOYER')),
+              ('DevStudio', 'test', 2, 'employer2@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7007778899', 'company2.jpg', true, (SELECT id FROM roles WHERE role = 'EMPLOYER')),
+              ('DesignPro', 'test', 2, 'employer3@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7008889900', 'company3.jpg', true, (SELECT id FROM roles WHERE role = 'EMPLOYER')),
+              ('SoftInnovations', 'test', 2, 'employer4@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7009990011', 'company4.jpg', true, (SELECT id FROM roles WHERE role = 'EMPLOYER')),
+              ('WebMasters', 'test', 2, 'employer5@example.com', '$2a$12$ExGdmrKlq4iHp6W67HTyzuqpkQH6l1sZFX5nAf6.KJuW2V9HkL8Uy', '7010001122', 'company5.jpg', true, (SELECT id FROM roles WHERE role = 'EMPLOYER'));
+
+              INSERT INTO resumes (applicant_id, name, category_id, salary, is_active, created_date, update_time) VALUES
+              ((SELECT id FROM users WHERE email = 'applicant1@example.com'), 'Senior Java Developer', 2, 250000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant1@example.com'), 'Team Lead', 2, 350000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant1@example.com'), 'Архитектор ПО', 2, 400000, false, NOW(), NOW()),
+              
+              ((SELECT id FROM users WHERE email = 'applicant2@example.com'), 'Frontend Developer', 2, 180000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant2@example.com'), 'Fullstack Engineer', 2, 220000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant2@example.com'), 'React Specialist', 2, 200000, true, NOW(), NOW()),
+              
+              ((SELECT id FROM users WHERE email = 'applicant3@example.com'), 'UI/UX Designer', 3, 150000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant3@example.com'), 'Graphic Designer', 3, 120000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant3@example.com'), 'Web Designer', 3, 135000, false, NOW(), NOW()),
+              
+              ((SELECT id FROM users WHERE email = 'applicant4@example.com'), 'DevOps Engineer', 1, 280000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant4@example.com'), 'Cloud Architect', 1, 320000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant4@example.com'), 'Системный администратор', 1, 150000, true, NOW(), NOW()),
+              
+              ((SELECT id FROM users WHERE email = 'applicant5@example.com'), 'Mobile Developer', 2, 210000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant5@example.com'), 'Android Specialist', 2, 230000, true, NOW(), NOW()),
+              ((SELECT id FROM users WHERE email = 'applicant5@example.com'), 'iOS Developer', 2, 240000, true, NOW(), NOW());
+
+              INSERT INTO vacancies (name, description, category_id, salary, exp_from, exp_to, is_active, author_id, created_date, update_time) VALUES
+              ('Java Developer', 'Ищем опытного Java-разработчика', 2, 220000, 3, 5, true, (SELECT id FROM users WHERE email = 'employer1@example.com'), NOW(), NOW()),
+              ('Project Manager', 'Управление IT проектами', 1, 180000, 2, 5, true, (SELECT id FROM users WHERE email = 'employer1@example.com'), NOW(), NOW()),
+              ('System Analyst', 'Анализ и проектирование систем', 1, 150000, 2, 4, true, (SELECT id FROM users WHERE email = 'employer1@example.com'), NOW(), NOW()),
+              
+              ('Frontend Developer', 'Разработка на React.js', 2, 190000, 1, 3, true, (SELECT id FROM users WHERE email = 'employer2@example.com'), NOW(), NOW()),
+              ('Backend Developer', 'Разработка на Node.js', 2, 210000, 2, 5, true, (SELECT id FROM users WHERE email = 'employer2@example.com'), NOW(), NOW()),
+              ('Fullstack Developer', 'Полный цикл разработки', 2, 250000, 3, 6, true, (SELECT id FROM users WHERE email = 'employer2@example.com'), NOW(), NOW()),
+              
+              ('UI/UX Designer', 'Дизайн интерфейсов', 3, 140000, 2, 4, true, (SELECT id FROM users WHERE email = 'employer3@example.com'), NOW(), NOW()),
+              ('Graphic Designer', 'Создание графики', 3, 120000, 1, 3, true, (SELECT id FROM users WHERE email = 'employer3@example.com'), NOW(), NOW()),
+              ('Web Designer', 'Веб-дизайн и верстка', 3, 130000, 2, 5, true, (SELECT id FROM users WHERE email = 'employer3@example.com'), NOW(), NOW()),
+              
+              ('DevOps Engineer', 'Настройка CI/CD', 1, 260000, 3, 5, true, (SELECT id FROM users WHERE email = 'employer4@example.com'), NOW(), NOW()),
+              ('Cloud Engineer', 'Работа с AWS/GCP', 1, 280000, 2, 4, true, (SELECT id FROM users WHERE email = 'employer4@example.com'), NOW(), NOW()),
+              ('Security Specialist', 'Кибербезопасность', 1, 220000, 3, 6, true, (SELECT id FROM users WHERE email = 'employer4@example.com'), NOW(), NOW()),
+              
+              ('iOS Developer', 'Разработка под iOS', 2, 240000, 2, 4, true, (SELECT id FROM users WHERE email = 'employer5@example.com'), NOW(), NOW()),
+              ('Android Developer', 'Разработка под Android', 2, 230000, 2, 5, true, (SELECT id FROM users WHERE email = 'employer5@example.com'), NOW(), NOW()),
+              ('Flutter Developer', 'Кроссплатформенная разработка', 2, 210000, 1, 3, true, (SELECT id FROM users WHERE email = 'employer5@example.com'), NOW(), NOW());
