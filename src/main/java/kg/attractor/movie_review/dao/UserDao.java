@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.sql.PreparedStatement;
@@ -26,6 +27,7 @@ public class UserDao {
     private final JdbcTemplate jdbcTemplate;
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
     private final KeyHolder keyHolder = new GeneratedKeyHolder();
+    private final PasswordEncoder passwordEncoder;
 
     public List<User> getUsers() {
         String sql = "select * from users";
@@ -44,14 +46,27 @@ public class UserDao {
     }
 
     public void create(User user) {
-        String sql = "insert into users(name, password) " +
-                "values(:name, :password)";
-        namedParameterJdbcTemplate.update(
-                sql,
-                new MapSqlParameterSource()
-                        .addValue("name", user.getName())
-                        .addValue("password", user.getPassword())
-        );
+        String sql = """
+            INSERT INTO users (name, surname, age, email, password, phone_number, avatar, enabled, role_id)
+            VALUES (:name, :surname, :age, :email, :password, :phoneNumber, :avatar, :enabled, :roleId)
+            """;
+
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("name", user.getName())
+                .addValue("surname", user.getSurname())
+                .addValue("age", user.getAge())
+                .addValue("email", user.getEmail())
+                .addValue("password", passwordEncoder.encode(user.getPassword()))
+                .addValue("phoneNumber", user.getPhoneNumber())
+                .addValue("avatar", user.getAvatar())
+                .addValue("enabled", user.isEnabled())
+                .addValue("roleId", user.getRoleId());
+
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        namedParameterJdbcTemplate.update(sql, params, keyHolder);
+
+        user.setId(Objects.requireNonNull(keyHolder.getKey()).intValue());
     }
 
     public int createAndReturnId(User user) {

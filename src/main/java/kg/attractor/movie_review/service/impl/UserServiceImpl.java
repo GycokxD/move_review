@@ -69,10 +69,9 @@ public class UserServiceImpl implements UserService {
         user.setPhoneNumber(registrationDto.getPhoneNumber());
         user.setEnabled(true);
 
-        String role = registrationDto.getAccountType().equalsIgnoreCase("EMPLOYER")
-                ? "EMPLOYER"
-                : "APPLICANT";
-        user.setRoleId(role.equals("EMPLOYER") ? 1 : 2);
+        String role = "APPLICANT".equalsIgnoreCase(registrationDto.getAccountType()) ?
+                "APPLICANT" : "EMPLOYER";
+        user.setRoleId(role.equals("APPLICANT") ? 2 : 1);
 
         userDao.create(user);
     }

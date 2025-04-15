@@ -27,11 +27,9 @@ public class AuthController {
     public String registerUser(
             @Valid @ModelAttribute("registrationDto") RegistrationDto registrationDto,
             BindingResult bindingResult,
-            RedirectAttributes redirectAttributes,
-            Model model
-    ) {
+            RedirectAttributes redirectAttributes) {
+
         if (bindingResult.hasErrors()) {
-            model.addAttribute("registrationDto", registrationDto);
             return "auth/register";
         }
 
@@ -42,11 +40,15 @@ public class AuthController {
 
         try {
             userService.register(registrationDto);
-            redirectAttributes.addFlashAttribute("success", "Регистрация успешна! Теперь войдите.");
+
+            redirectAttributes.addFlashAttribute("success",
+                    "Регистрация успешна! Теперь вы можете войти.");
             return "redirect:/web/auth/login";
+
         } catch (Exception e) {
-            bindingResult.reject("globalError", "Ошибка регистрации: " + e.getMessage());
-            return "auth/register";
+            redirectAttributes.addFlashAttribute("error",
+                    "Ошибка при регистрации: " + e.getMessage());
+            return "redirect:/web/auth/register";
         }
     }
 

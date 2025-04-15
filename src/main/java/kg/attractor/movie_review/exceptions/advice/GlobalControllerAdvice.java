@@ -1,6 +1,7 @@
 package kg.attractor.movie_review.exceptions.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
+import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.ErrorResponseBody;
 import kg.attractor.movie_review.service.ErrorService;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +52,14 @@ public class GlobalControllerAdvice {
         model.addAttribute("status", HttpStatus.UNAUTHORIZED.value());
         model.addAttribute("reason", HttpStatus.UNAUTHORIZED.getReasonPhrase());
         model.addAttribute("details", request);
+        return "errors/error";
+    }
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public String handleEmailExistsException(Model model, HttpServletRequest request) {
+        model.addAttribute("status", HttpStatus.BAD_REQUEST.value());
+        model.addAttribute("reason", "Ошибка регистрации");
+        model.addAttribute("details", "Email уже зарегистрирован");
         return "errors/error";
     }
 }

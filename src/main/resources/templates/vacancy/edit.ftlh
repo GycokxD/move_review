@@ -14,7 +14,6 @@
         <form action="/web/vacancies/${vacancy.id}/edit" method="post">
             <input type="hidden" name="_method" value="PUT">
 
-            <!-- Основные поля -->
             <div class="form-group">
                 <label for="name">Название:</label>
                 <input type="text" id="name" name="name"

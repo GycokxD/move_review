@@ -1,84 +1,133 @@
 <#import "../layout.ftlh" as layout>
 <@layout.layout "Регистрация">
     <div class="card">
-        <h2>Регистрация</h2>
+        <h2 class="text-center mb-4">Регистрация нового аккаунта</h2>
 
-        <#if success??>
-            <div class="alert alert-success">${success}</div>
+        <#if error??>
+            <div class="alert alert-danger">${error}</div>
         </#if>
 
-        <#if bindingResult?? && bindingResult.hasErrors()>
-            <div class="alert alert-danger">
-                <#list bindingResult.allErrors as error>
-                    <div>${error.defaultMessage}</div>
-                </#list>
-            </div>
-        </#if>
-
-        <form action="/web/auth/register" method="post">
+        <form action="/web/auth/register" method="post" enctype="multipart/form-data" class="registration-form">
             <div class="form-group">
-                <label>Тип аккаунта:</label>
+                <label class="form-label">Тип аккаунта *</label>
                 <div class="radio-group">
-                    <div class="radio-option">
-                        <input type="radio" id="applicant" name="accountType" value="APPLICANT"
-                               <#if (registrationDto.accountType!'APPLICANT') == 'APPLICANT'>checked</#if> required>
-                        <label for="applicant">Соискатель</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="accountType"
+                               id="applicant" value="APPLICANT" required>
+                        <label class="form-check-label" for="applicant">Соискатель</label>
                     </div>
-                    <div class="radio-option">
-                        <input type="radio" id="employer" name="accountType" value="EMPLOYER"
-                               <#if (registrationDto.accountType!'') == 'EMPLOYER'>checked</#if>>
-                        <label for="employer">Работодатель</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="accountType"
+                               id="employer" value="EMPLOYER">
+                        <label class="form-check-label" for="employer">Работодатель</label>
+                    </div>
+                </div>
+                <#if bindingResult?? && bindingResult.hasFieldErrors('accountType')>
+                    <div class="invalid-feedback d-block">
+                        ${bindingResult.getFieldError('accountType').defaultMessage}
+                    </div>
+                </#if>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Имя *</label>
+                        <input type="text" id="name" name="name"
+                               class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('name'))?then('is-invalid','')}"
+                               value="${registrationDto.name!''}" required>
+                        <#if bindingResult?? && bindingResult.hasFieldErrors('name')>
+                            <div class="invalid-feedback">
+                                ${bindingResult.getFieldError('name').defaultMessage}
+                            </div>
+                        </#if>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="surname" class="form-label">Фамилия *</label>
+                        <input type="text" id="surname" name="surname"
+                               class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('surname'))?then('is-invalid','')}"
+                               value="${registrationDto.surname!''}" required>
+                        <#if bindingResult?? && bindingResult.hasFieldErrors('surname')>
+                            <div class="invalid-feedback">
+                                ${bindingResult.getFieldError('surname').defaultMessage}
+                            </div>
+                        </#if>
                     </div>
                 </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="name">Имя:</label>
-                    <input type="text" id="name" name="name"
-                           value="${registrationDto.name!''}"
-                           class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('name'))?then('is-invalid', '')}">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="age" class="form-label">Возраст *</label>
+                        <input type="number" id="age" name="age" min="18" max="100"
+                               class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('age'))?then('is-invalid','')}"
+                               value="${registrationDto.age!''}" required>
+                        <#if bindingResult?? && bindingResult.hasFieldErrors('age')>
+                            <div class="invalid-feedback">
+                                ${bindingResult.getFieldError('age').defaultMessage}
+                            </div>
+                        </#if>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="surname">Фамилия:</label>
-                    <input type="text" id="surname" name="surname"
-                           value="${registrationDto.surname!''}"
-                           class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('surname'))?then('is-invalid', '')}">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="phoneNumber" class="form-label">Телефон *</label>
+                        <input type="tel" id="phoneNumber" name="phoneNumber"
+                               class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('phoneNumber'))?then('is-invalid','')}"
+                               value="${registrationDto.phoneNumber!''}"
+                               placeholder="+996550123456" required>
+                        <#if bindingResult?? && bindingResult.hasFieldErrors('phoneNumber')>
+                            <div class="invalid-feedback">
+                                ${bindingResult.getFieldError('phoneNumber').defaultMessage}
+                            </div>
+                        </#if>
+                    </div>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="age">Возраст:</label>
-                <input type="number" id="age" name="age"
-                       value="${registrationDto.age!''}"
-                       class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('age'))?then('is-invalid', '')}">
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email:</label>
+                <label for="email" class="form-label">Email *</label>
                 <input type="email" id="email" name="email"
-                       value="${registrationDto.email!''}"
-                       class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('email'))?then('is-invalid', '')}">
+                       class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('email'))?then('is-invalid','')}"
+                       value="${registrationDto.email!''}" required>
+                <#if bindingResult?? && bindingResult.hasFieldErrors('email')>
+                    <div class="invalid-feedback">
+                        ${bindingResult.getFieldError('email').defaultMessage}
+                    </div>
+                </#if>
             </div>
 
             <div class="form-group">
-                <label for="password">Пароль:</label>
+                <label for="password" class="form-label">Пароль *</label>
                 <input type="password" id="password" name="password"
-                       class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('password'))?then('is-invalid', '')}">
+                       class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('password'))?then('is-invalid','')}"
+                       required>
+                <#if bindingResult?? && bindingResult.hasFieldErrors('password')>
+                    <div class="invalid-feedback">
+                        <#list bindingResult.getFieldErrors('password') as error>
+                            ${error.defaultMessage}
+                        </#list>
+                    </div>
+                </#if>
+                <small class="form-text text-muted">
+                    Минимум 8 символов, должны содержать цифры, заглавные и строчные буквы
+                </small>
             </div>
 
-            <div class="form-group">
-                <label for="phoneNumber">Телефон:</label>
-                <input type="tel" id="phoneNumber" name="phoneNumber"
-                       value="${registrationDto.phoneNumber!''}"
-                       class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('phoneNumber'))?then('is-invalid', '')}">
+            <div class="form-group mt-4">
+                <button type="submit" class="btn btn-primary btn-block">
+                    Зарегистрироваться
+                </button>
             </div>
 
-            <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
-
-            <div class="mt-3">
-                <p>Уже есть аккаунт? <a href="/web/auth/login">Войти</a></p>
+            <div class="text-center mt-3">
+                <span>Уже есть аккаунт? </span>
+                <a href="/web/auth/login" class="link-primary">Войти</a>
             </div>
         </form>
     </div>
