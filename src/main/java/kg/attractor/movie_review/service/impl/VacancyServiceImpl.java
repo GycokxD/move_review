@@ -80,7 +80,7 @@ public class VacancyServiceImpl implements VacancyService {
 
     @Override
     public int createVacancy(VacancyDto vacancyDto) {
-        log.info("Создание резюме");
+        log.info("Создание вакансии: {}", vacancyDto);
 
         Vacancy vacancy = new Vacancy();
         vacancy.setName(vacancyDto.getName());
@@ -89,7 +89,7 @@ public class VacancyServiceImpl implements VacancyService {
         vacancy.setSalary(vacancyDto.getSalary());
         vacancy.setExpFrom(vacancyDto.getExpFrom());
         vacancy.setExpTo(vacancyDto.getExpTo());
-        vacancy.setActive(vacancyDto.isActive());
+        vacancy.setActive(vacancyDto.getIsActive() != null ? vacancyDto.getIsActive() : true);
         vacancy.setAuthorId(vacancyDto.getAuthorId());
         vacancy.setCreatedDate(LocalDateTime.now());
 
@@ -107,7 +107,7 @@ public class VacancyServiceImpl implements VacancyService {
         existingVacancy.setSalary(vacancyDto.getSalary());
         existingVacancy.setExpFrom(vacancyDto.getExpFrom());
         existingVacancy.setExpTo(vacancyDto.getExpTo());
-        existingVacancy.setActive(vacancyDto.isActive());
+        existingVacancy.setActive(vacancyDto.getIsActive() != null ? vacancyDto.getIsActive() : true);
         existingVacancy.setUpdatedTime(LocalDateTime.now());
 
         vacancyDao.updateVacancy(existingVacancy);

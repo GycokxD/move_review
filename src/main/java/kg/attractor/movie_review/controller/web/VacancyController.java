@@ -13,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/web/vacancies")
@@ -38,15 +39,29 @@ public class VacancyController {
     }
 
     @PostMapping("/create")
-    public String createVacancy(@ModelAttribute @Valid VacancyDto vacancyDto, BindingResult bindingResult, Authentication authentication, Model model) {
+    public String createVacancy(
+            @Valid @ModelAttribute("vacancyDto") VacancyDto vacancyDto,
+            BindingResult bindingResult,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        model.addAttribute("categories", categoryService.getAllCategories());
+
         if (bindingResult.hasErrors()) {
-            model.addAttribute("categories", categoryService.getAllCategories());
+            model.addAttribute("errors", bindingResult.getAllErrors());
             return "vacancy/create";
         }
 
-        UserDto user = userService.getUserByEmail(authentication.getName());
-        vacancyDto.setAuthorId(user.getId());
-        vacancyService.createVacancy(vacancyDto);
+        try {
+            UserDto user = userService.getUserByEmail(authentication.getName());
+            vacancyDto.setAuthorId(user.getId());
+            vacancyService.createVacancy(vacancyDto);
+            redirectAttributes.addFlashAttribute("success", "Вакансия успешно создана!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
         return "redirect:/web/vacancies";
     }
 

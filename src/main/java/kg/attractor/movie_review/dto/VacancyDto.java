@@ -18,29 +18,33 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class VacancyDto {
     private Integer id;
-    @NotBlank
+
+    @NotBlank(message = "Название обязательно")
     private String name;
-    @NotBlank
+
+    @NotBlank(message = "Описание обязательно")
     private String description;
-    @NotNull
-    @Positive
+
+    @NotNull(message = "Категория обязательна")
+    @Positive(message = "Неверный ID категории")
     private Integer categoryId;
-    @NotNull
-    @PositiveOrZero
+
+    @NotNull(message = "Зарплата обязательна")
+    @PositiveOrZero(message = "Зарплата не может быть отрицательной")
     private Integer salary;
-    @NotNull
-    @Positive
+
+    @NotNull(message = "Опыт от обязателен")
+    @PositiveOrZero(message = "Опыт должен быть положительным")
     private Integer expFrom;
-    @NotNull
-    @Positive
+
+    @NotNull(message = "Опыт до обязателен")
+    @PositiveOrZero(message = "Опыт должен быть положительным")
     private Integer expTo;
-    @NotNull
-    private boolean isActive;
-    @NotNull
-    @Positive
+
+    @NotNull(message = "Статус активности обязателен")
+    private Boolean isActive;
+
     private Integer authorId;
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime createdDate;
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime updatedTime;
 }
