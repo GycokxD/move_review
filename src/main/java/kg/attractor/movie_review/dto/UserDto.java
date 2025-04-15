@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.NumberFormat;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @Builder
@@ -31,6 +32,9 @@ public class UserDto {
     @NotBlank
     @NumberFormat
     private String phoneNumber;
+
+    private MultipartFile avatarFile;
+
     private String avatar;
     @NotNull
     private boolean enabled;

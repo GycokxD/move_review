@@ -19,9 +19,6 @@
                     <div class="actions">
                         <#if userType == "EMPLOYER">
                             <a href="/web/vacancies/${vacancy.id}/edit" class="btn btn-primary">Редактировать</a>
-                            <form action="/web/vacancies/${vacancy.id}/delete" method="post">
-                                <button type="submit" class="btn btn-danger">Удалить</button>
-                            </form>
                         <#elseif userType == "APPLICANT">
                             <form action="/web/vacancies/${vacancy.id}/apply" method="post">
                                 <button type="submit" class="btn btn-primary">Откликнуться</button>

@@ -14,6 +14,7 @@ import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
@@ -153,22 +155,21 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateUser (int userId, UserDto userDto) {
-        User existingUser  = userDao.getUserById(userId)
+    public void updateUser(int userId, UserDto userDto) {
+        User user = userDao.getUserById(userId)
                 .orElseThrow(UserNotFoundException::new);
 
-        if (!existingUser .getEmail().equals(userDto.getEmail()) &&
-                userDao.haveUserInSystem(userDto.getEmail())) {
-            throw new EmailAlreadyExistsException();
+        if (userDto.getAvatar() != null) {
+            user.setAvatar(userDto.getAvatar());
         }
 
-        existingUser .setName(userDto.getName());
-        existingUser .setSurname(userDto.getSurname());
-        existingUser .setAge(userDto.getAge());
-        existingUser .setPhoneNumber(userDto.getPhoneNumber());
-        existingUser .setAvatar(userDto.getAvatar());
+        user.setName(userDto.getName());
+        user.setSurname(userDto.getSurname());
+        user.setAge(userDto.getAge());
+        user.setPhoneNumber(userDto.getPhoneNumber());
 
-        userDao.updateUser (existingUser );
+        userDao.updateUser(user);
+        log.info("Updated user: {}", user);
     }
 
     @Override

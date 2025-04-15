@@ -5,11 +5,16 @@ import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.service.ResumeService;
 import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
+import kg.attractor.movie_review.util.FileUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
@@ -42,9 +47,39 @@ public class UserController {
         return "user/profile";
     }
 
-        @GetMapping("/edit")
-    public String editProfile(Model model) {
-        model.addAttribute("user", userService.getUserById(1));
+    @GetMapping("/edit")
+    public String editProfile(Model model, Principal principal) {
+        UserDto user = userService.getUserByEmail(principal.getName());
+        model.addAttribute("user", user);
         return "user/edit";
+    }
+
+    @PostMapping("/edit")
+    public String updateProfile(
+            @ModelAttribute UserDto userDto,
+            BindingResult bindingResult,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            UserDto currentUser = userService.getUserByEmail(principal.getName());
+
+            if (!userDto.getAvatarFile().isEmpty()) {
+                if (currentUser.getAvatar() != null) {
+                    FileUtil.deleteAvatar(currentUser.getAvatar());
+                }
+
+                String newAvatar = FileUtil.saveAvatar(userDto.getAvatarFile());
+                userDto.setAvatar(newAvatar);
+            }
+
+            userService.updateUser(currentUser.getId(), userDto);
+            redirectAttributes.addFlashAttribute("success", "Профиль успешно обновлен");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            e.printStackTrace();
+        }
+
+        return "redirect:/web/user/edit";
     }
 }

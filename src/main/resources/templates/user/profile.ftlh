@@ -10,7 +10,13 @@
             </#if>
             <p>Email: ${user.email!""}</p>
             <p>Телефон: ${user.phoneNumber!""}</p>
+            <#if user.avatar??>
+                <img src="/uploads/${user.avatar}"
+                     alt="Аватар"
+                     class="profile-avatar">
+            </#if>
         </div>
+            <a href="/web/user/edit" class="btn btn-primary">Редактировать профиль</a>
 
         <#if userType == "APPLICANT">
             <div class="actions">
@@ -29,9 +35,6 @@
                             </div>
                             <div class="actions">
                                 <a href="/web/resumes/${resume.id}/edit" class="btn btn-primary">Редактировать</a>
-                                <form action="/web/resumes/${resume.id}/delete" method="post">
-                                    <button type="submit" class="btn btn-danger">Удалить</button>
-                                </form>
                             </div>
                         </div>
                     </#list>
@@ -57,9 +60,6 @@
                             </div>
                             <div class="actions">
                                 <a href="/web/vacancies/${vacancy.id}/edit" class="btn btn-primary">Редактировать</a>
-                                <form action="/web/vacancies/${vacancy.id}/delete" method="post">
-                                    <button type="submit" class="btn btn-danger">Удалить</button>
-                                </form>
                             </div>
                         </div>
                     </#list>

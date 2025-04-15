@@ -14,7 +14,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
@@ -51,21 +50,26 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
-//                        .requestMatchers(HttpMethod.POST, "/api/vacancies/**").hasAuthority("EMPLOYER")
-//                        .requestMatchers(HttpMethod.PUT, "/api/vacancies/**").hasAuthority("EMPLOYER")
-//                        .requestMatchers(HttpMethod.DELETE, "/api/vacancies/**").hasAuthority("EMPLOYER")
-//                        .requestMatchers(HttpMethod.POST, "/api/resumes/**").hasAuthority("APPLICANT")
-//                        .requestMatchers(HttpMethod.PUT, "/api/resumes/**").hasAuthority("APPLICANT")
-//                        .requestMatchers(HttpMethod.DELETE, "/api/resumes/**").hasAuthority("APPLICANT")
-//                        .requestMatchers("/web/resumes/**").hasAuthority("APPLICANT")
-//                        .requestMatchers("/web/vacancies/**").hasAuthority("EMPLOYER")
-//                        .requestMatchers(
-//                                "/web/user/**",
-//                                "/web/resumes/**",
-//                                "/web/vacancies/**"
-//                        ).authenticated()
-                        .anyRequest().permitAll()
-                )
+                        .requestMatchers(HttpMethod.POST, "/api/vacancies/").hasAuthority("EMPLOYER")
+                        .requestMatchers(HttpMethod.PUT, "/api/vacancies/").hasAuthority("EMPLOYER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/vacancies/").hasAuthority("EMPLOYER")
+                        .requestMatchers(HttpMethod.GET, "/api/resumes").hasAuthority("EMPLOYER")
+                        .requestMatchers(HttpMethod.POST, "/api/resumes/").hasAuthority("APPLICANT")
+                        .requestMatchers(HttpMethod.PUT, "/api/resumes/").hasAuthority("APPLICANT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/resumes/").hasAuthority("APPLICANT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/users/").fullyAuthenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/users/").fullyAuthenticated()
+                        .requestMatchers("/web/profile/**").fullyAuthenticated()
+                        .requestMatchers("images/").fullyAuthenticated()
+                        .requestMatchers("/web/resumes").fullyAuthenticated()
+                        .requestMatchers(HttpMethod.PUT, "/web/resumes/").hasAuthority("APPLICANT")
+                        .requestMatchers(HttpMethod.DELETE, "/web/resumes/").hasAuthority("APPLICANT")
+                        .requestMatchers(HttpMethod.POST, "/web/resumes/").hasAuthority("APPLICANT")
+                        .requestMatchers("/web/vacancies").fullyAuthenticated()
+                        .requestMatchers(HttpMethod.PUT, "/web/vacancies").hasAuthority("EMPLOYER")
+                        .requestMatchers(HttpMethod.DELETE, "/web/vacancies").hasAuthority("EMPLOYER")
+                        .requestMatchers(HttpMethod.POST, "/web/vacancies/").hasAuthority("EMPLOYER")
+                        .anyRequest().permitAll())
                 .formLogin(form -> form
                         .loginPage("/web/auth/login")
                         .loginProcessingUrl("/auth/login")
