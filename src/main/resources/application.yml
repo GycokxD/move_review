@@ -3,6 +3,8 @@ server:
 spring:
   application:
     name: "Movie Review"
+  mvc:
+    static-path-pattern: /static/**
   freemarker:
     expose-session-attributes: true
 
@@ -14,9 +16,25 @@ spring:
   liquibase:
     change-log: classpath:/db/changelog/master.yml
 
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        generate_statistics: false
+        format_sql: true
+        show_sql: false
+
 logging:
+  file:
+    path: logs
   level:
-    root: info
+    root: error
     org:
+      hibernate:
+        type: error
+        stat: error
       springframework:
-        security: debug
+        security: error
+    web: error
+    sql: error
