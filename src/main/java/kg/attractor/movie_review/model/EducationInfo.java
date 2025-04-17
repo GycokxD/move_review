@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.model;
 
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,12 +8,20 @@ import java.util.Date;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "EDUCATION_INFO")
 public class EducationInfo {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    private Integer resumeId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "resume_id")
+    private Resume resume;
     private String institution;
     private String program;
+    @Column(name = "start_date")
     private Date startDate;
+    @Column(name = "end_date")
     private Date endDate;
     private String degree;
 }
