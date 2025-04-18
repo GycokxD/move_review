@@ -31,9 +31,9 @@ public class ResumeRequest {
 
     @Valid
     @NotEmpty(message = "Добавьте хотя бы одно место работы")
-    private List<WorkExperienceInfo> workExperience;
+    private List<WorkExperienceDto> workExperience;
 
     @Valid
     @NotEmpty(message = "Добавьте информацию об образовании")
-    private List<EducationInfo> education;
+    private List<EducationDto> education;
 }

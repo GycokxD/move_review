@@ -1,16 +1,14 @@
 package kg.attractor.movie_review.service.impl;
 
-import kg.attractor.movie_review.dao.CategoryDao;
-import kg.attractor.movie_review.dao.ResumeDao;
-import kg.attractor.movie_review.dao.UserDao;
+import kg.attractor.movie_review.dto.EducationDto;
 import kg.attractor.movie_review.dto.ResumeDto;
 import kg.attractor.movie_review.dto.ResumeRequest;
+import kg.attractor.movie_review.dto.WorkExperienceDto;
 import kg.attractor.movie_review.exceptions.CategoryNotFoundException;
 import kg.attractor.movie_review.exceptions.ResumeNotFoundException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
-import kg.attractor.movie_review.model.EducationInfo;
-import kg.attractor.movie_review.model.Resume;
-import kg.attractor.movie_review.model.WorkExperienceInfo;
+import kg.attractor.movie_review.model.*;
+import kg.attractor.movie_review.repositories.*;
 import kg.attractor.movie_review.service.ResumeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,186 +22,226 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class ResumeServiceImpl implements ResumeService {
-    private final ResumeDao resumeDao;
-    private final UserDao userDao;
-    private final CategoryDao categoryDao;
+    private final CategoryRepository categoryRepository;
+    private final UserRepository userRepository;
+    private final ResumeRepository resumeRepository;
+    private final EducationRepository educationRepository;
+    private final WorkExperienceRepository workExperienceRepository;
+
+    @Override
+    public List<ResumeDto> getAllResumes() {
+        return resumeRepository.findAll().stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
 
     @Override
     public List<ResumeDto> getResumesByCategory(int categoryId) {
-        List<Resume> resumes = resumeDao.getResumesByCategory(categoryId);
-        if (resumes.isEmpty()) {
-            throw new ResumeNotFoundException();
-        }
-        return resumes.stream().map(this::convertToDto).collect(Collectors.toList());
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(CategoryNotFoundException::new);
+
+        return resumeRepository.findAllByCategory(category).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<ResumeDto> getResumesByUserId(int userId) {
-        List<Resume> resumes = resumeDao.getResumesByUserId(userId);
-        if (resumes.isEmpty()) {
-            throw new ResumeNotFoundException();
-        }
-        return resumes.stream().map(this::convertToDto).collect(Collectors.toList());
+        User user = userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new);
+
+        return resumeRepository.findAllByApplicant(user).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
     public ResumeDto getResumeById(int id) {
-        Resume resume = resumeDao.getResumeById(id)
-                .orElseThrow(ResumeNotFoundException::new);
-        return convertToDto(resume);
+        return convertToDto(resumeRepository.findById(id).orElseThrow(ResumeNotFoundException::new));
     }
 
     @Override
     public int createResume(ResumeRequest request, int applicantId) {
         validateWorkExperience(request.getWorkExperience());
 
-        if (!categoryDao.existsById(request.getCategoryId())) {
-            throw new CategoryNotFoundException();
-        }
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
-        userDao.getUserById(applicantId)
+        User applicant = userRepository.findById(applicantId)
                 .orElseThrow(UserNotFoundException::new);
 
-        Resume resume = convertToEntity(request, applicantId);
-        int resumeId = resumeDao.createResume(resume);
+        Resume resume = convertToEntity(request, applicant, category);
+        Resume savedResume = resumeRepository.save(resume);
 
-        saveEducation(resumeId, request.getEducation());
-        saveWorkExperience(resumeId, request.getWorkExperience());
+        List<EducationInfo> educations = request.getEducation().stream()
+                .map(dto -> convertToEducationEntity(dto, savedResume))
+                .collect(Collectors.toList());
+        educationRepository.saveAll(educations);
 
-        return resumeId;
+        List<WorkExperienceInfo> experiences = request.getWorkExperience().stream()
+                .map(dto -> convertToWorkExperienceEntity(dto, savedResume))
+                .collect(Collectors.toList());
+        workExperienceRepository.saveAll(experiences);
+
+        return savedResume.getId();
     }
 
-    private void saveEducation(int resumeId, List<EducationInfo> education) {
-        education.forEach(e -> {
-            e.setResumeId(resumeId);
-            resumeDao.addEducationInfo(e);
-        });
+    private void saveEducations(List<EducationDto> educationDtos, Resume resume) {
+        List<EducationInfo> educations = educationDtos.stream()
+                .map(dto -> convertToEducationEntity(dto, resume))
+                .collect(Collectors.toList());
+        educationRepository.saveAll(educations);
     }
 
-    private void saveWorkExperience(int resumeId, List<WorkExperienceInfo> workExperience) {
-        workExperience.forEach(we -> {
-            we.setResumeId(resumeId);
-            resumeDao.addWorkExperience(we);
-        });
-    }
-
-    @Override
-    public void updateResume(int id, ResumeRequest resumeRequest) {
-        log.info("Обновление резюме ID: {}", id);
-
-        validateWorkExperience(resumeRequest.getWorkExperience());
-
-        Resume resume = resumeDao.getResumeById(id)
-                .orElseThrow(ResumeNotFoundException::new);
-
-
-        if (!categoryDao.existsById(resumeRequest.getCategoryId())) {
-            throw new CategoryNotFoundException();
-        }
-
-        resume.setName(resumeRequest.getName());
-        resume.setCategoryId(resumeRequest.getCategoryId());
-        resume.setSalary(resumeRequest.getSalary());
-        resume.setActive(resumeRequest.isActive());
-        resume.setUpdatedTime(LocalDateTime.now());
-
-        resumeDao.updateResume(resume);
-        resumeDao.deleteEducationByResumeId(resume.getId());
-        resumeDao.deleteWorkExperienceByResumeId(resume.getId());
-
-        resumeRequest.getEducation().forEach(e -> {
-            e.setResumeId(resume.getId());
-            resumeDao.addEducationInfo(e);
-        });
-
-        resumeRequest.getWorkExperience().forEach(e -> {
-            e.setResumeId(resume.getId());
-            resumeDao.addWorkExperience(e);
-        });
+    private void saveWorkExperiences(List<WorkExperienceDto> experienceDtos, Resume resume) {
+        List<WorkExperienceInfo> experiences = experienceDtos.stream()
+                .map(dto -> convertToWorkExperienceEntity(dto, resume))
+                .collect(Collectors.toList());
+        workExperienceRepository.saveAll(experiences);
     }
 
     @Override
     public void updateResume(int id, ResumeRequest request, int userId) {
-        Resume existing = resumeDao.getResumeById(id)
+        Resume resume = resumeRepository.findById(id)
                 .orElseThrow(ResumeNotFoundException::new);
 
-        existing.setName(request.getName());
-        existing.setCategoryId(request.getCategoryId());
-        existing.setSalary(request.getSalary());
-        existing.setActive(request.isActive());
-        existing.setUpdatedTime(LocalDateTime.now());
+        if (resume.getApplicant().getId() != userId) {
+            throw new SecurityException("User is not owner of this resume");
+        }
 
-        resumeDao.deleteEducationByResumeId(id);
-        request.getEducation().forEach(edu -> {
-            edu.setResumeId(id);
-            resumeDao.addEducationInfo(edu);
-        });
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
-        resumeDao.deleteWorkExperienceByResumeId(id);
-        request.getWorkExperience().forEach(work -> {
-            work.setResumeId(id);
-            resumeDao.addWorkExperience(work);
-        });
+        updateResumeFields(resume, request, category);
+        updateEducations(request.getEducation(), resume);
+        updateWorkExperiences(request.getWorkExperience(), resume);
 
-        resumeDao.updateResume(existing);
+        resumeRepository.save(resume);
+    }
+
+    private void updateResumeFields(Resume resume, ResumeRequest request, Category category) {
+        resume.setName(request.getName());
+        resume.setCategory(category);
+        resume.setSalary(request.getSalary());
+        resume.setActive(request.isActive());
+        resume.setUpdatedTime(LocalDateTime.now());
+    }
+
+    private void updateEducations(List<EducationDto> educationDtos, Resume resume) {
+        educationRepository.deleteByResume(resume);
+        saveEducations(educationDtos, resume);
+    }
+
+    private void updateWorkExperiences(List<WorkExperienceDto> experienceDtos, Resume resume) {
+        workExperienceRepository.deleteByResume(resume);
+        saveWorkExperiences(experienceDtos, resume);
     }
 
     @Override
-    public void deleteResume(int id) {
-        log.info("Удаление резюме ID: {}", id);
-        resumeDao.deleteResume(id);
+    public void deleteResume(int id, int userId) {
+        Resume resume = resumeRepository.findById(id)
+                .orElseThrow(ResumeNotFoundException::new);
+
+        if (resume.getApplicant().getId() != userId) {
+            throw new SecurityException("User is not owner of this resume");
+        }
+
+        resumeRepository.delete(resume);
     }
 
     private ResumeDto convertToDto(Resume resume) {
         return ResumeDto.builder()
                 .id(resume.getId())
-                .applicantId(resume.getApplicantId())
+                .applicantId(resume.getApplicant().getId())
                 .name(resume.getName())
-                .categoryId(resume.getCategoryId())
+                .categoryId(resume.getCategory().getId())
                 .salary(resume.getSalary())
                 .isActive(resume.isActive())
                 .createdDate(resume.getCreatedDate())
                 .updatedTime(resume.getUpdatedTime())
-                .education(resumeDao.getEducationByResumeId(resume.getId()))
-                .workExperience(resumeDao.getWorkExperienceByResumeId(resume.getId()))
+                .education(convertEducationToDtos(resume.getEducationInfos()))
+                .workExperience(convertWorkExperienceToDtos(resume.getWorkExperience()))
                 .build();
     }
 
-    @Override
-    public List<ResumeDto> getAllResumes() {
-        return resumeDao.getAllResumes().stream()
-                .map(this::convertToDto)
+    private List<EducationDto> convertEducationToDtos(List<EducationInfo> educations) {
+        return educations.stream()
+                .map(this::convertEducationToDto)
                 .collect(Collectors.toList());
     }
 
-    private void validateWorkExperience(List<WorkExperienceInfo> workExperience) {
-        if (workExperience == null || workExperience.isEmpty()) {
-            throw new IllegalArgumentException("Опыт работы не указан");
-        }
-
-        for (WorkExperienceInfo exp : workExperience) {
-            if (exp.getYears() == null || exp.getYears() < 0) {
-                throw new IllegalArgumentException(
-                        "Опыт работы должен быть положительным числом"
-                );
-            }
-            if (exp.getCompanyName() == null || exp.getCompanyName().isBlank()) {
-                throw new IllegalArgumentException(
-                        "Название компании обязательно"
-                );
-            }
-        }
+    private EducationDto convertEducationToDto(EducationInfo education) {
+        return EducationDto.builder()
+                .id(education.getId())
+                .institution(education.getInstitution())
+                .program(education.getProgram())
+                .degree(education.getDegree())
+                .startDate(education.getStartDate())
+                .endDate(education.getEndDate())
+                .build();
     }
 
-    private Resume convertToEntity(ResumeRequest request, int applicantId) {
+    private List<WorkExperienceDto> convertWorkExperienceToDtos(List<WorkExperienceInfo> experiences) {
+        return experiences.stream()
+                .map(this::convertWorkExperienceToDto)
+                .collect(Collectors.toList());
+    }
+
+    private WorkExperienceDto convertWorkExperienceToDto(WorkExperienceInfo experience) {
+        return WorkExperienceDto.builder()
+                .id(experience.getId())
+                .companyName(experience.getCompanyName())
+                .position(experience.getPosition())
+                .years(experience.getYears())
+                .responsibilities(experience.getResponsibilities())
+                .build();
+    }
+
+    private Resume convertToEntity(ResumeRequest request, User applicant, Category category) {
         return Resume.builder()
-                .applicantId(applicantId)
+                .applicant(applicant)
+                .category(category)
                 .name(request.getName())
-                .categoryId(request.getCategoryId())
                 .salary(request.getSalary())
                 .isActive(request.isActive())
                 .createdDate(LocalDateTime.now())
                 .updatedTime(LocalDateTime.now())
                 .build();
+    }
+
+    private EducationInfo convertToEducationEntity(EducationDto dto, Resume resume) {
+        return EducationInfo.builder()
+                .resume(resume)
+                .institution(dto.getInstitution())
+                .program(dto.getProgram())
+                .degree(dto.getDegree())
+                .startDate(dto.getStartDate())
+                .endDate(dto.getEndDate())
+                .build();
+    }
+
+    private WorkExperienceInfo convertToWorkExperienceEntity(WorkExperienceDto dto, Resume resume) {
+        return WorkExperienceInfo.builder()
+                .resume(resume)
+                .companyName(dto.getCompanyName())
+                .position(dto.getPosition())
+                .years(dto.getYears())
+                .responsibilities(dto.getResponsibilities())
+                .build();
+    }
+
+    private void validateWorkExperience(List<WorkExperienceDto> workExperience) {
+        if (workExperience == null || workExperience.isEmpty()) {
+            throw new IllegalArgumentException("Work experience cannot be empty");
+        }
+
+        workExperience.forEach(exp -> {
+            if (exp.getYears() == null || exp.getYears() < 0) {
+                throw new IllegalArgumentException("Years must be positive number");
+            }
+            if (exp.getCompanyName() == null || exp.getCompanyName().isBlank()) {
+                throw new IllegalArgumentException("Company name is required");
+            }
+        });
     }
 }

@@ -1,8 +1,6 @@
 package kg.attractor.movie_review.dto;
 
 import jakarta.validation.constraints.*;
-import kg.attractor.movie_review.model.EducationInfo;
-import kg.attractor.movie_review.model.WorkExperienceInfo;
 import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -34,8 +32,8 @@ public class ResumeDto {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime updatedTime;
     @Builder.Default
-    private List<EducationInfo> education = new ArrayList<>();
+    private List<EducationDto> education = new ArrayList<>();
     @Builder.Default
-    private List<WorkExperienceInfo> workExperience = new ArrayList<>();
+    private List<WorkExperienceDto> workExperience = new ArrayList<>();
 
 }
