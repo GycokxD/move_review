@@ -1,17 +1,21 @@
 package kg.attractor.movie_review.service.impl;
 
-import kg.attractor.movie_review.dao.VacancyDao;
 import kg.attractor.movie_review.dto.VacancyDto;
+import kg.attractor.movie_review.exceptions.CategoryNotFoundException;
+import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.exceptions.VacancyNotFoundException;
-import kg.attractor.movie_review.model.RespondedApplicant;
+import kg.attractor.movie_review.model.Category;
+import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.model.Vacancy;
+import kg.attractor.movie_review.repositories.CategoryRepository;
+import kg.attractor.movie_review.repositories.UserRepository;
+import kg.attractor.movie_review.repositories.VacancyRepository;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,114 +24,107 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class VacancyServiceImpl implements VacancyService {
-    private final VacancyDao vacancyDao;
+    private final VacancyRepository vacancyRepository;
+    private final CategoryRepository categoryRepository;
+    private final UserRepository userRepository;
 
     @Override
     public List<VacancyDto> getAllVacancies() {
-        return vacancyDao.getAllVacancies().stream()
+        return vacancyRepository.findAll(Sort.by(Sort.Direction.DESC, "createdDate"))
+                .stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<VacancyDto> getVacanciesByCategory(int categoryId) {
-        List<Vacancy> vacancies = vacancyDao.getVacanciesByCategory(categoryId);
-        if (vacancies.isEmpty()) {
-            throw new VacancyNotFoundException();
-        }
-        return vacancies.stream().map(this::convertToDto).collect(Collectors.toList());
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(CategoryNotFoundException::new);
+
+        return vacancyRepository.findAllByCategory(category)
+                .stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<VacancyDto> getVacanciesByUserId(int userId) {
-        List<RespondedApplicant> respondedApplicants = vacancyDao.getRespondedApplicantsByUserId(userId);
-
-        if (respondedApplicants.isEmpty()) {
-            throw new VacancyNotFoundException();
-        }
-
-        List<Integer> vacancyIds = respondedApplicants.stream()
-                .map(RespondedApplicant::getVacancyId)
-                .distinct()
-                .collect(Collectors.toList());
-
-        List<Vacancy> vacancies = vacancyDao.getVacanciesByIds(vacancyIds);
-
-        return vacancies.stream()
+        return vacancyRepository.findVacanciesByRespondedUser(userId)
+                .stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public VacancyDto getVacancyById(int id) {
-        Vacancy vacancy = vacancyDao.getVacancyById(id)
+        return vacancyRepository.findById(id)
+                .map(this::convertToDto)
                 .orElseThrow(VacancyNotFoundException::new);
-        return convertToDto(vacancy);
     }
 
     @Override
     public List<VacancyDto> getVacanciesByAuthor(int authorId) {
-        return vacancyDao.getVacanciesByAuthor(authorId).stream()
+        User author = userRepository.findById(authorId)
+                .orElseThrow(UserNotFoundException::new);
+
+        return vacancyRepository.findAllByAuthor(author)
+                .stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<VacancyDto> getActiveVacancies(boolean isActive) {
-        return vacancyDao.getActiveVacancies(isActive).stream()
+        return vacancyRepository.findAllByIsActive(isActive)
+                .stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
     @Override
     public int createVacancy(VacancyDto vacancyDto) {
-        log.info("Создание вакансии: {}", vacancyDto);
+        Category category = categoryRepository.findById(vacancyDto.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
-        Vacancy vacancy = new Vacancy();
-        vacancy.setName(vacancyDto.getName());
-        vacancy.setDescription(vacancyDto.getDescription());
-        vacancy.setCategoryId(vacancyDto.getCategoryId());
-        vacancy.setSalary(vacancyDto.getSalary());
-        vacancy.setExpFrom(vacancyDto.getExpFrom());
-        vacancy.setExpTo(vacancyDto.getExpTo());
-        vacancy.setActive(vacancyDto.getIsActive() != null ? vacancyDto.getIsActive() : true);
-        vacancy.setAuthorId(vacancyDto.getAuthorId());
-        vacancy.setCreatedDate(LocalDateTime.now());
+        User author = userRepository.findById(vacancyDto.getAuthorId())
+                .orElseThrow(UserNotFoundException::new);
 
-        return vacancyDao.createVacancy(vacancy);
+        Vacancy vacancy = convertToEntity(vacancyDto, category, author);
+        Vacancy savedVacancy = vacancyRepository.save(vacancy);
+
+        return savedVacancy.getId();
     }
 
     @Override
     public void updateVacancy(int id, VacancyDto vacancyDto) {
-        Vacancy existingVacancy = vacancyDao.getVacancyById(id)
+        Vacancy existing = vacancyRepository.findById(id)
                 .orElseThrow(VacancyNotFoundException::new);
 
-        existingVacancy.setName(vacancyDto.getName());
-        existingVacancy.setDescription(vacancyDto.getDescription());
-        existingVacancy.setCategoryId(vacancyDto.getCategoryId());
-        existingVacancy.setSalary(vacancyDto.getSalary());
-        existingVacancy.setExpFrom(vacancyDto.getExpFrom());
-        existingVacancy.setExpTo(vacancyDto.getExpTo());
-        existingVacancy.setActive(vacancyDto.getIsActive() != null ? vacancyDto.getIsActive() : true);
-        existingVacancy.setUpdatedTime(LocalDateTime.now());
+        Category category = categoryRepository.findById(vacancyDto.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
-        vacancyDao.updateVacancy(existingVacancy);
+        User author = userRepository.findById(vacancyDto.getAuthorId())
+                .orElseThrow(UserNotFoundException::new);
+
+        updateEntity(existing, vacancyDto, category, author);
+        vacancyRepository.save(existing);
     }
 
     @Override
     public void deleteVacancy(int id) {
-        if (vacancyDao.getVacancyById(id).isEmpty()) {
-            throw new VacancyNotFoundException();
-        }
-        vacancyDao.deleteVacancy(id);
+        Vacancy vacancy = vacancyRepository.findById(id)
+                .orElseThrow(VacancyNotFoundException::new);
+
+        vacancyRepository.delete(vacancy);
     }
 
     @Override
-    public ResponseEntity<?> toggleVacancyStatus(int id, boolean isActive) {
-        Vacancy vacancy = vacancyDao.getVacancyById(id)
+    public void toggleVacancyStatus(int id, boolean isActive) {
+        Vacancy vacancy = vacancyRepository.findById(id)
                 .orElseThrow(VacancyNotFoundException::new);
-        vacancyDao.toggleVacancyStatus(id, isActive);
-        return ResponseEntity.ok("Vacancy status updated successfully");
+
+        vacancy.setActive(isActive);
+        vacancyRepository.save(vacancy);
     }
 
     private VacancyDto convertToDto(Vacancy vacancy) {
@@ -135,14 +132,40 @@ public class VacancyServiceImpl implements VacancyService {
                 .id(vacancy.getId())
                 .name(vacancy.getName())
                 .description(vacancy.getDescription())
-                .categoryId(vacancy.getCategoryId())
+                .categoryId(vacancy.getCategory().getId())
                 .salary(vacancy.getSalary())
                 .expFrom(vacancy.getExpFrom())
                 .expTo(vacancy.getExpTo())
                 .isActive(vacancy.isActive())
-                .authorId(vacancy.getAuthorId())
+                .authorId(vacancy.getAuthor().getId())
                 .createdDate(vacancy.getCreatedDate())
                 .updatedTime(vacancy.getUpdatedTime())
                 .build();
+    }
+
+    private Vacancy convertToEntity(VacancyDto dto, Category category, User author) {
+        return Vacancy.builder()
+                .name(dto.getName())
+                .description(dto.getDescription())
+                .category(category)
+                .salary(dto.getSalary())
+                .expFrom(dto.getExpFrom())
+                .expTo(dto.getExpTo())
+                .isActive(dto.getIsActive())
+                .author(author)
+                .createdDate(LocalDateTime.now())
+                .build();
+    }
+
+    private void updateEntity(Vacancy vacancy, VacancyDto dto, Category category, User author) {
+        vacancy.setName(dto.getName());
+        vacancy.setDescription(dto.getDescription());
+        vacancy.setCategory(category);
+        vacancy.setSalary(dto.getSalary());
+        vacancy.setExpFrom(dto.getExpFrom());
+        vacancy.setExpTo(dto.getExpTo());
+        vacancy.setActive(dto.getIsActive());
+        vacancy.setAuthor(author);
+        vacancy.setUpdatedTime(LocalDateTime.now());
     }
 }

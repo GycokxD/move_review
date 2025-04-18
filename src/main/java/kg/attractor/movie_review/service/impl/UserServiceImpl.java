@@ -1,8 +1,5 @@
 package kg.attractor.movie_review.service.impl;
 
-import kg.attractor.movie_review.dao.ResumeDao;
-import kg.attractor.movie_review.dao.UserDao;
-import kg.attractor.movie_review.dao.VacancyDao;
 import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
@@ -13,6 +10,9 @@ import kg.attractor.movie_review.model.RespondedApplicant;
 import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.model.Vacancy;
+import kg.attractor.movie_review.repositories.ResumeRepository;
+import kg.attractor.movie_review.repositories.UserRepository;
+import kg.attractor.movie_review.repositories.VacancyRepository;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,9 +28,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-    private final UserDao userDao;
-    private final VacancyDao vacancyDao;
-    private final ResumeDao resumeDao;
+    private final UserRepository userRepository;
+    private final VacancyRepository vacancyRepository;
+    private final ResumeRepository resumeRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override

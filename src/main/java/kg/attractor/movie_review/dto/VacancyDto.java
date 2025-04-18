@@ -44,7 +44,10 @@ public class VacancyDto {
     @NotNull(message = "Статус активности обязателен")
     private Boolean isActive;
 
+    @NotNull(message = "Автор обязателен")
+    @Positive(message = "Неверный ID автора")
     private Integer authorId;
+
     private LocalDateTime createdDate;
     private LocalDateTime updatedTime;
 }

@@ -23,5 +23,5 @@ public interface VacancyService {
 
     void deleteVacancy(int id);
 
-    ResponseEntity<?> toggleVacancyStatus(int id, boolean isActive);
+    void  toggleVacancyStatus(int id, boolean isActive);
 }

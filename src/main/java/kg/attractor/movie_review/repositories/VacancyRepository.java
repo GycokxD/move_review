@@ -1,9 +1,27 @@
 package kg.attractor.movie_review.repositories;
 
+import kg.attractor.movie_review.model.Category;
+import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.model.Vacancy;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
 
 @Repository
 public interface VacancyRepository extends JpaRepository<Vacancy, Integer> {
+    List<Vacancy> findAllByCategory(Category category);
+
+    List<Vacancy> findAllByAuthor(User author);
+
+    List<Vacancy> findAllByIsActive(boolean isActive);
+
+    @Query("SELECT DISTINCT v FROM Vacancy v " +
+            "JOIN v.respondedApplicants ra " +
+            "JOIN ra.resume r " +
+            "JOIN r.applicant a " +
+            "WHERE a.id = :userId")
+    List<Vacancy> findVacanciesByRespondedUser(@Param("userId") int userId);
 }
