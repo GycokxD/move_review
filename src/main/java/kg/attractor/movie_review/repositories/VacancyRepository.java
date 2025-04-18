@@ -16,6 +16,7 @@ public interface VacancyRepository extends JpaRepository<Vacancy, Integer> {
 
     List<Vacancy> findAllByAuthor(User author);
 
+    @Query(value = "SELECT * FROM vacancies WHERE is_active = ?", nativeQuery = true)
     List<Vacancy> findAllByIsActive(boolean isActive);
 
     @Query("SELECT DISTINCT v FROM Vacancy v " +

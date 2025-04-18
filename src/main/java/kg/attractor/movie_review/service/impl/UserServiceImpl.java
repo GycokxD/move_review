@@ -1,18 +1,15 @@
 package kg.attractor.movie_review.service.impl;
 
 import kg.attractor.movie_review.dto.RegistrationDto;
-import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
-import kg.attractor.movie_review.exceptions.VacancyNotFoundException;
-import kg.attractor.movie_review.model.RespondedApplicant;
-import kg.attractor.movie_review.model.Resume;
+import kg.attractor.movie_review.model.Authority;
+import kg.attractor.movie_review.model.Role;
 import kg.attractor.movie_review.model.User;
-import kg.attractor.movie_review.model.Vacancy;
-import kg.attractor.movie_review.repositories.ResumeRepository;
+import kg.attractor.movie_review.repositories.AuthorityRepository;
+import kg.attractor.movie_review.repositories.RoleRepository;
 import kg.attractor.movie_review.repositories.UserRepository;
-import kg.attractor.movie_review.repositories.VacancyRepository;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,124 +19,126 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
-    private final VacancyRepository vacancyRepository;
-    private final ResumeRepository resumeRepository;
+    private final RoleRepository roleRepository;
+    private final AuthorityRepository authorityRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
     public void register(RegistrationDto registrationDto, String accountType) {
-        if (haveUserInSystem(registrationDto.getEmail())) {
+        if (userRepository.existsByEmail(registrationDto.getEmail())) {
             throw new EmailAlreadyExistsException();
         }
 
-        User user = new User();
-        user.setName(registrationDto.getName());
-        user.setSurname(registrationDto.getSurname());
-        user.setAge(registrationDto.getAge());
-        user.setEmail(registrationDto.getEmail());
-        user.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
-        user.setPhoneNumber(registrationDto.getPhoneNumber());
-        user.setEnabled(true);
+        String authorityName = "ROLE_" + accountType.toUpperCase();
+        Authority authority = authorityRepository.findByAuthority(authorityName)
+                .orElseGet(() -> createAuthority(authorityName));
 
-        String role = "APPLICANT".equalsIgnoreCase(accountType) ? "APPLICANT" : "EMPLOYER";
-        user.setRoleId(role.equals("APPLICANT") ? 2 : 1);
+        Role role = roleRepository.findByAuthority(authority)
+                .orElseGet(() -> createRoleWithAuthority(authority));
 
-        userDao.create(user);
+        User user = User.builder()
+                .name(registrationDto.getName())
+                .surname(registrationDto.getSurname())
+                .age(registrationDto.getAge())
+                .email(registrationDto.getEmail())
+                .password(passwordEncoder.encode(registrationDto.getPassword()))
+                .phoneNumber(registrationDto.getPhoneNumber())
+                .role(role)
+                .enabled(true)
+                .build();
+
+        userRepository.save(user);
     }
 
-    @Override
-    public void register(RegistrationDto registrationDto) {
-        if (haveUserInSystem(registrationDto.getEmail())) {
-            throw new EmailAlreadyExistsException();
-        }
-
-        User user = new User();
-        user.setName(registrationDto.getName());
-        user.setSurname(registrationDto.getSurname());
-        user.setAge(registrationDto.getAge());
-        user.setEmail(registrationDto.getEmail());
-        user.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
-        user.setPhoneNumber(registrationDto.getPhoneNumber());
-        user.setEnabled(true);
-
-        String role = "APPLICANT".equalsIgnoreCase(registrationDto.getAccountType()) ?
-                "APPLICANT" : "EMPLOYER";
-        user.setRoleId(role.equals("APPLICANT") ? 2 : 1);
-
-        userDao.create(user);
+    private Authority createAuthority(String authorityName) {
+        Authority newAuthority = Authority.builder()
+                .authority(authorityName)
+                .build();
+        return authorityRepository.save(newAuthority);
     }
 
-    @Override
-    public void login(String email, String password) {
-        //TODO реализовать логику входа в систему
+    private Role createRoleWithAuthority(Authority authority) {
+        Role newRole = Role.builder()
+                .authority(authority)
+                .build();
+        return roleRepository.save(newRole);
     }
 
     @Override
     public UserDto getUserByEmail(String email) {
-        User user = userDao.getUserByEmail(email)
+        return userRepository.findByEmail(email)
+                .map(this::convertToDto)
                 .orElseThrow(UserNotFoundException::new);
-        return convertToDto(user);
     }
 
     @Override
     public List<UserDto> getUsersByName(String name) {
-        List<User> users = userDao.getUsersByName(name);
-        return users.stream().map(this::convertToDto).toList();
+        return userRepository.findAllByNameContainingIgnoreCase(name)
+                .stream()
+                .map(this::convertToDto)
+                .toList();
     }
 
     @Override
     public UserDto getUserByPhoneNumber(String phoneNumber) {
-        User user = userDao.getUserByPhoneNumber(phoneNumber)
+        return userRepository.findByPhoneNumber(phoneNumber)
+                .map(this::convertToDto)
                 .orElseThrow(UserNotFoundException::new);
-        return convertToDto(user);
     }
 
     @Override
     public List<UserDto> getUsers() {
-        List<User> list = userDao.getUsers();
-        return list.stream().map(this::convertToDto).toList();
+        return userRepository.findAll()
+                .stream()
+                .map(this::convertToDto)
+                .toList();
     }
 
     @Override
     public UserDto getUserById(int id) {
-        User user = userDao.getUserById(id)
+        return userRepository.findById(id)
+                .map(this::convertToDto)
                 .orElseThrow(UserNotFoundException::new);
-        return convertToDto(user);
     }
 
     @Override
-    public void addUser(UserDto userDto) {
-        User user = new User();
+    public void updateUser(int userId, UserDto userDto) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new);
+
         user.setName(userDto.getName());
-        user.setPassword(userDto.getPassword());
-        user.setEmail(userDto.getEmail());
         user.setSurname(userDto.getSurname());
         user.setAge(userDto.getAge());
         user.setPhoneNumber(userDto.getPhoneNumber());
-        user.setAvatar(userDto.getAvatar());
 
-        userDao.create(user);
+        if (userDto.getAvatar() != null && !userDto.getAvatar().isEmpty()) {
+            user.setAvatar(userDto.getAvatar());
+        }
+
+        userRepository.save(user);
     }
 
     @Override
-    public int createUserAndReturnId(UserDto userDto) {
-        User user = new User();
-        user.setName(userDto.getName());
-        user.setPassword(userDto.getPassword());
-        user.setEmail(userDto.getEmail());
-        user.setSurname(userDto.getSurname());
-        user.setAge(userDto.getAge());
-        user.setPhoneNumber(userDto.getPhoneNumber());
-        user.setAvatar(userDto.getAvatar());
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        return userDao.createAndReturnId(user);
+        return org.springframework.security.core.userdetails.User.builder()
+                .username(user.getEmail())
+                .password(user.getPassword())
+                .authorities(user.getRole().getAuthority().getAuthority())
+                .build();
+    }
+
+    @Override
+    public boolean haveUserInSystem(String email) {
+        return userRepository.existsByEmail(email);
     }
 
     private UserDto convertToDto(User user) {
@@ -151,78 +150,7 @@ public class UserServiceImpl implements UserService {
                 .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .avatar(user.getAvatar())
+                .roleId(user.getRole().getId())
                 .build();
-    }
-
-    @Override
-    public List<RespondedApplicantDto> getRespondedApplicantsByVacancyId(int vacancyId) {
-        List<RespondedApplicant> respondedApplicants = vacancyDao.getRespondedApplicantsByVacancyId(vacancyId);
-
-        if (respondedApplicants.isEmpty()) {
-            throw new VacancyNotFoundException();
-        }
-
-        return respondedApplicants.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
-    }
-
-    private RespondedApplicantDto convertToDto(RespondedApplicant respondedApplicant) {
-        return RespondedApplicantDto.builder()
-                .id(respondedApplicant.getId())
-                .resumeId(respondedApplicant.getResumeId())
-                .vacancyId(respondedApplicant.getVacancyId())
-                .confirmation(respondedApplicant.isConfirmation())
-                .build();
-    }
-
-    @Override
-    public void updateUser(int userId, UserDto userDto) {
-        User user = userDao.getUserById(userId)
-                .orElseThrow(UserNotFoundException::new);
-
-        if (userDto.getAvatar() != null) {
-            user.setAvatar(userDto.getAvatar());
-        }
-
-        user.setName(userDto.getName());
-        user.setSurname(userDto.getSurname());
-        user.setAge(userDto.getAge());
-        user.setPhoneNumber(userDto.getPhoneNumber());
-
-        userDao.updateUser(user);
-        log.info("Updated user: {}", user);
-    }
-
-    @Override
-    public String determineUserType(int userId) {
-        List<Vacancy> userVacancies = vacancyDao.getVacanciesByAuthor(userId);
-        if (!userVacancies.isEmpty()) {
-            return "EMPLOYER";
-        }
-
-        List<Resume> userResumes = resumeDao.getResumesByUserId(userId);
-        if (!userResumes.isEmpty()) {
-            return "APPLICANT";
-        }
-
-        return "APPLICANT";
-    }
-
-    @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userDao.getUserByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
-
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .roles(determineUserType(user.getId()))
-                .build();
-    }
-
-    @Override
-    public boolean haveUserInSystem(String email) {
-        return userDao.haveUserInSystem(email);
     }
 }
