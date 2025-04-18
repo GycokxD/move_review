@@ -12,12 +12,4 @@ public interface ResumeRepository extends JpaRepository<Resume, Integer> {
     List<Resume> findAllByCategory(Category category);
 
     List<Resume> findAllByApplicant(User applicant);
-
-    List<Resume> getResumeById(int userId);
-
-    @Query(value = "SELECT * FROM education_info WHERE resume_id = ?", nativeQuery = true)
-    List<EducationInfo> getEducationByResumeId(Integer id);
-
-    @Query(value = "SELECT * FROM work_experience_info WHERE resume_id = ?", nativeQuery = true)
-    List<WorkExperienceInfo> getWorkExperienceByResumeId(Integer id);
 }

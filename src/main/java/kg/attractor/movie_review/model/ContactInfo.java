@@ -18,5 +18,6 @@ public class ContactInfo {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "resume_id")
     private Resume resume;
+    @Column(name = "contact_value")
     private String value;
 }

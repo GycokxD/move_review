@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Data
@@ -25,9 +26,9 @@ public class EducationDto {
     @NotBlank
     private String program;
     @DateTimeFormat
-    private Date startDate;
+    private LocalDateTime startDate;
     @DateTimeFormat
-    private Date endDate;
+    private LocalDateTime endDate;
     @NotBlank
     private String degree;
 }

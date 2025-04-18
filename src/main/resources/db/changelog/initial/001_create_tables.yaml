@@ -163,7 +163,7 @@ databaseChangeLog:
                     references: categories(id)
               - column:
                   name: salary
-                  type: real
+                  type: int
               - column:
                   name: is_active
                   type: boolean
@@ -237,12 +237,12 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: start_date
-                  type: date
+                  type: timestamp
                   constraints:
                     nullable: false
               - column:
                   name: end_date
-                  type: date
+                  type: timestamp
               - column:
                   name: degree
                   type: varchar(50)
@@ -264,7 +264,7 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: description
-                  type: text
+                  type: varchar(255)
               - column:
                   name: category_id
                   type: int
@@ -274,7 +274,7 @@ databaseChangeLog:
                     references: categories(id)
               - column:
                   name: salary
-                  type: real
+                  type: int
               - column:
                   name: exp_from
                   type: int
@@ -351,7 +351,7 @@ databaseChangeLog:
                     references: responded_applicants(id)
               - column:
                   name: content
-                  type: text
+                  type: varchar(255)
                   constraints:
                     nullable: false
               - column:

@@ -1,18 +1,19 @@
 package kg.attractor.movie_review.service.impl;
 
+import jakarta.transaction.Transactional;
 import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
+import kg.attractor.movie_review.exceptions.RoleNotFoundException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.model.Authority;
 import kg.attractor.movie_review.model.Role;
 import kg.attractor.movie_review.model.User;
-import kg.attractor.movie_review.repositories.AuthorityRepository;
-import kg.attractor.movie_review.repositories.RoleRepository;
-import kg.attractor.movie_review.repositories.UserRepository;
+import kg.attractor.movie_review.repositories.*;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Hibernate;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,24 +24,27 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final AuthorityRepository authorityRepository;
+    private final VacancyRepository vacancyRepository;
+    private final ResumeRepository resumeRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public void register(RegistrationDto registrationDto, String accountType) {
+    public void register(RegistrationDto registrationDto) {
         if (userRepository.existsByEmail(registrationDto.getEmail())) {
             throw new EmailAlreadyExistsException();
         }
 
-        String authorityName = "ROLE_" + accountType.toUpperCase();
+        String authorityName = registrationDto.getAccountType().toUpperCase();
         Authority authority = authorityRepository.findByAuthority(authorityName)
-                .orElseGet(() -> createAuthority(authorityName));
+                .orElseThrow(RoleNotFoundException::new);
 
         Role role = roleRepository.findByAuthority(authority)
-                .orElseGet(() -> createRoleWithAuthority(authority));
+                .orElseThrow(RoleNotFoundException::new);
 
         User user = User.builder()
                 .name(registrationDto.getName())
@@ -71,13 +75,16 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto getUserByEmail(String email) {
-        return userRepository.findByEmail(email)
-                .map(this::convertToDto)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(UserNotFoundException::new);
+        Hibernate.initialize(user.getRole().getAuthority());
+        return convertToDto(user);
     }
 
     @Override
+    @Transactional
     public List<UserDto> getUsersByName(String name) {
         return userRepository.findAllByNameContainingIgnoreCase(name)
                 .stream()
@@ -86,6 +93,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto getUserByPhoneNumber(String phoneNumber) {
         return userRepository.findByPhoneNumber(phoneNumber)
                 .map(this::convertToDto)
@@ -93,6 +101,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public List<UserDto> getUsers() {
         return userRepository.findAll()
                 .stream()
@@ -101,6 +110,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto getUserById(int id) {
         return userRepository.findById(id)
                 .map(this::convertToDto)
@@ -137,8 +147,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public boolean haveUserInSystem(String email) {
         return userRepository.existsByEmail(email);
+    }
+
+    @Override
+    public String determineUserType(int userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new);
+
+        if (!vacancyRepository.findAllByAuthor(user).isEmpty()) {
+            return "EMPLOYER";
+        }
+
+        if (!resumeRepository.findAllByApplicant(user).isEmpty()) {
+            return "APPLICANT";
+        }
+
+        return user.getRole().getAuthority().getAuthority().replace("ROLE_", "");
     }
 
     private UserDto convertToDto(User user) {

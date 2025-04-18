@@ -50,9 +50,11 @@ public class VacancyController {
         vacancyService.deleteVacancy(id);
     }
 
-    @PatchMapping("{id}/status")
-    public ResponseEntity<?> toggleVacancyStatus(@PathVariable Integer id, @RequestParam boolean isActive) {
-        return vacancyService.toggleVacancyStatus(id, isActive);
+    @PatchMapping("/{id}/status")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void toggleStatus(@PathVariable Integer id,
+                             @RequestParam Boolean isActive) {
+        vacancyService.toggleVacancyStatus(id, isActive);
     }
 
     @GetMapping

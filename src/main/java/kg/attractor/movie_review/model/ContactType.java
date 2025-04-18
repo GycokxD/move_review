@@ -15,7 +15,7 @@ public class ContactType {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    private Integer type;
+    private String type;
 
     @OneToMany(mappedBy = "type", fetch = FetchType.LAZY)
     private List<ContactInfo> contactInfos;

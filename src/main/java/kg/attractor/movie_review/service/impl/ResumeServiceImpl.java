@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.service.impl;
 
+import jakarta.transaction.Transactional;
 import kg.attractor.movie_review.dto.EducationDto;
 import kg.attractor.movie_review.dto.ResumeDto;
 import kg.attractor.movie_review.dto.ResumeRequest;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional
 public class ResumeServiceImpl implements ResumeService {
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
@@ -29,6 +31,7 @@ public class ResumeServiceImpl implements ResumeService {
     private final WorkExperienceRepository workExperienceRepository;
 
     @Override
+    @Transactional
     public List<ResumeDto> getAllResumes() {
         return resumeRepository.findAll().stream()
                 .map(this::convertToDto)
@@ -36,6 +39,7 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
+    @Transactional
     public List<ResumeDto> getResumesByCategory(int categoryId) {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(CategoryNotFoundException::new);
@@ -46,6 +50,7 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
+    @Transactional
     public List<ResumeDto> getResumesByUserId(int userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
@@ -56,6 +61,7 @@ public class ResumeServiceImpl implements ResumeService {
     }
 
     @Override
+    @Transactional
     public ResumeDto getResumeById(int id) {
         return convertToDto(resumeRepository.findById(id).orElseThrow(ResumeNotFoundException::new));
     }

@@ -29,7 +29,9 @@ public class Resume {
     private Category category;
     private Integer salary;
     private boolean isActive;
+    @Column(name = "created_date")
     private LocalDateTime createdDate;
+    @Column(name = "update_time")
     private LocalDateTime updatedTime;
 
     @OneToMany(mappedBy = "resume")

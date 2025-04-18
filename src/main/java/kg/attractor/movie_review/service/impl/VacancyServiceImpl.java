@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.service.impl;
 
+import jakarta.transaction.Transactional;
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.exceptions.CategoryNotFoundException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
@@ -23,12 +24,14 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional
 public class VacancyServiceImpl implements VacancyService {
     private final VacancyRepository vacancyRepository;
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
 
     @Override
+    @Transactional
     public List<VacancyDto> getAllVacancies() {
         return vacancyRepository.findAll(Sort.by(Sort.Direction.DESC, "createdDate"))
                 .stream()
@@ -37,6 +40,7 @@ public class VacancyServiceImpl implements VacancyService {
     }
 
     @Override
+    @Transactional
     public List<VacancyDto> getVacanciesByCategory(int categoryId) {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(CategoryNotFoundException::new);
@@ -48,6 +52,7 @@ public class VacancyServiceImpl implements VacancyService {
     }
 
     @Override
+    @Transactional
     public List<VacancyDto> getVacanciesByUserId(int userId) {
         return vacancyRepository.findVacanciesByRespondedUser(userId)
                 .stream()
@@ -56,6 +61,7 @@ public class VacancyServiceImpl implements VacancyService {
     }
 
     @Override
+    @Transactional
     public VacancyDto getVacancyById(int id) {
         return vacancyRepository.findById(id)
                 .map(this::convertToDto)
@@ -63,6 +69,7 @@ public class VacancyServiceImpl implements VacancyService {
     }
 
     @Override
+    @Transactional
     public List<VacancyDto> getVacanciesByAuthor(int authorId) {
         User author = userRepository.findById(authorId)
                 .orElseThrow(UserNotFoundException::new);
@@ -74,6 +81,7 @@ public class VacancyServiceImpl implements VacancyService {
     }
 
     @Override
+    @Transactional
     public List<VacancyDto> getActiveVacancies(boolean isActive) {
         return vacancyRepository.findAllByIsActive(isActive)
                 .stream()

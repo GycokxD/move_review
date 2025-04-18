@@ -30,7 +30,9 @@ public class Vacancy {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id")
     private User author;
+    @Column(name = "created_date")
     private LocalDateTime createdDate;
+    @Column(name = "update_time")
     private LocalDateTime updatedTime;
     @OneToMany(mappedBy = "vacancy", fetch = FetchType.LAZY)
     private List<RespondedApplicant> respondedApplicants;

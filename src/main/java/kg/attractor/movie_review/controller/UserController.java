@@ -19,33 +19,9 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody RegistrationDto registrationDto) {
-        if (userService.haveUserInSystem(registrationDto.getEmail())) {
-            return ResponseEntity
-                    .badRequest()
-                    .body("Error: Email is already in use!");
-        }
-
-        UserDto userDto = new UserDto();
-        userDto.setName(registrationDto.getName());
-        userDto.setSurname(registrationDto.getSurname());
-        userDto.setAge(registrationDto.getAge());
-        userDto.setEmail(registrationDto.getEmail());
-        userDto.setPassword(registrationDto.getPassword());
-        userDto.setPhoneNumber(registrationDto.getPhoneNumber());
-
-        userService.register(registrationDto, registrationDto.getAccountType());
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body("User registered successfully!");
-    }
-
-    @PostMapping("login")
-    public HttpStatus login(String email, String password) {
-        //TODO authorization
-        userService.login(email, password);
-        return HttpStatus.OK;
+    @ResponseStatus(HttpStatus.CREATED)
+    public void register(@RequestBody @Valid RegistrationDto dto) {
+        userService.register(dto);
     }
 
     @GetMapping
@@ -57,18 +33,6 @@ public class UserController {
     public UserDto getUserById(@PathVariable Integer id) {
         return userService.getUserById(id);
     }
-
-    @PostMapping("add")
-    public HttpStatus createUser(@RequestBody @Valid UserDto userDto) {
-        userService.addUser(userDto);
-        return HttpStatus.OK;
-    }
-
-    @PostMapping("withId")
-    public int createAndReturnId(@RequestBody @Valid UserDto userDto) {
-        return userService.createUserAndReturnId(userDto);
-    }
-
 
     @GetMapping("by-email/{email}")
     public UserDto getUserByEmail(@PathVariable String email) {
@@ -83,11 +47,6 @@ public class UserController {
     @GetMapping("by-name")
     public List<UserDto> getUsersByName(@RequestParam String name) {
         return userService.getUsersByName(name);
-    }
-
-    @GetMapping("{vacancyId}/applicants")
-    public List<RespondedApplicantDto> getRespondedApplicants(@PathVariable Integer vacancyId) {
-        return userService.getRespondedApplicantsByVacancyId(vacancyId);
     }
 
     @PutMapping("{id}")

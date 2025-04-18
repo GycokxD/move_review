@@ -30,14 +30,21 @@ public class ResumeController {
         return resumeService.createResume(resumeRequest, user.getId());
     }
 
-    @PutMapping("{id}")
-    public void updateResume(@PathVariable Integer id, @RequestBody @Valid ResumeRequest resumeRequest) {
-        resumeService.updateResume(id, resumeRequest);
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateResume(@PathVariable Integer id,
+                             @RequestBody @Valid ResumeRequest request,
+                             Authentication authentication) {
+        UserDto user = userService.getUserByEmail(authentication.getName());
+        resumeService.updateResume(id, request, user.getId());
     }
 
-    @DeleteMapping("{id}")
-    public void deleteResume(@PathVariable Integer id) {
-        resumeService.deleteResume(id);
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteResume(@PathVariable Integer id,
+                             Authentication authentication) {
+        UserDto user = userService.getUserByEmail(authentication.getName());
+        resumeService.deleteResume(id, user.getId());
     }
 
     @GetMapping("by-category/{categoryId}")

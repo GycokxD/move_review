@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface UserService extends UserDetailsService {
 
-    void register(RegistrationDto registrationDto, String accountType);
+    void register(RegistrationDto registrationDto);
 
     UserDto getUserByEmail(String email);
 
@@ -24,4 +24,6 @@ public interface UserService extends UserDetailsService {
     void updateUser(int userId, UserDto userDto);
 
     boolean haveUserInSystem(String email);
+
+    String determineUserType(int userId);
 }
