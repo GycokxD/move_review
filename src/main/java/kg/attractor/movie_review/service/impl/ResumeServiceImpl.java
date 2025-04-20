@@ -180,10 +180,10 @@ public class ResumeServiceImpl implements ResumeService {
         return EducationDto.builder()
                 .id(education.getId())
                 .institution(education.getInstitution())
-                .program(education.getProgram())
-                .degree(education.getDegree())
-                .startDate(education.getStartDate())
-                .endDate(education.getEndDate())
+                .program("Some program")
+                .degree("Some degree")
+                .startDate(LocalDateTime.now().minusYears(4))
+                .endDate(LocalDateTime.now())
                 .build();
     }
 
@@ -199,7 +199,7 @@ public class ResumeServiceImpl implements ResumeService {
                 .companyName(experience.getCompanyName())
                 .position(experience.getPosition())
                 .years(experience.getYears())
-                .responsibilities(experience.getResponsibilities())
+                .responsibilities("Some responsibilities")
                 .build();
     }
 
@@ -219,9 +219,9 @@ public class ResumeServiceImpl implements ResumeService {
         return EducationInfo.builder()
                 .resume(resume)
                 .institution(dto.getInstitution())
-                .program(dto.getProgram())
-                .degree(dto.getDegree())
-                .startDate(LocalDateTime.now())
+                .program("Какое то направление")
+                .degree("Что-то")
+                .startDate(LocalDateTime.now().minusYears(4))
                 .endDate(LocalDateTime.now())
                 .build();
     }
@@ -232,7 +232,7 @@ public class ResumeServiceImpl implements ResumeService {
                 .companyName(dto.getCompanyName())
                 .position(dto.getPosition())
                 .years(dto.getYears())
-                .responsibilities(dto.getResponsibilities())
+                .responsibilities("Some responsibilities")
                 .build();
     }
 
