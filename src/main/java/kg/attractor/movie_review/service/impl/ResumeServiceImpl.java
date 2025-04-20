@@ -221,8 +221,8 @@ public class ResumeServiceImpl implements ResumeService {
                 .institution(dto.getInstitution())
                 .program(dto.getProgram())
                 .degree(dto.getDegree())
-                .startDate(dto.getStartDate())
-                .endDate(dto.getEndDate())
+                .startDate(LocalDateTime.now())
+                .endDate(LocalDateTime.now())
                 .build();
     }
 
