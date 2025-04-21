@@ -5,6 +5,7 @@ import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,7 +19,11 @@ public class AuthController {
     private final UserService userService;
 
     @GetMapping("/register")
-    public String showRegistrationForm(Model model) {
+    public String showRegistrationForm(Model model, Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()) {
+            return "redirect:/";
+        }
+        model.addAttribute("userType", "GUEST");
         model.addAttribute("registrationDto", new RegistrationDto());
         return "auth/register";
     }
@@ -53,9 +58,16 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String showLoginForm(@RequestParam(required = false) String error, Model model) {
+    public String showLoginForm(@RequestParam(required = false) String error, Model model, Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()) {
+            UserDto user = userService.getUserByEmail(authentication.getName());
+            model.addAttribute("userType", userService.determineUserType(user.getId()));
+        } else {
+            model.addAttribute("userType", "GUEST");
+        }
+
         if (error != null) {
-            model.addAttribute("error", "Invalid email or password");
+            model.addAttribute("error", "Неверный email или пароль");
         }
         return "auth/login";
     }

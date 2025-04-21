@@ -13,7 +13,9 @@
             <div class="logo">JobPortal</div>
             <nav class="nav">
                 <a href="/" class="${(active == 'home')?then('active','')}">Главная</a>
-                <a href="/web/resumes" class="${(active == 'resumes')?then('active','')}">Резюме</a>
+                <#if userType?? && userType != "EMPLOYER">
+                     <a href="/web/resumes" class="${(active == 'resumes')?then('active','')}">Резюме</a>
+                </#if>
                 <a href="/web/vacancies" class="${(active == 'vacancies')?then('active','')}">Вакансии</a>
                 <a href="/web/user/profile" class="${(active == 'profile')?then('active','')}">Профиль</a>
             </nav>

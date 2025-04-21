@@ -152,7 +152,6 @@ public class UserServiceImpl implements UserService {
         return userRepository.existsByEmail(email);
     }
 
-    @Override
     public String determineUserType(int userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
@@ -165,8 +164,9 @@ public class UserServiceImpl implements UserService {
             return "APPLICANT";
         }
 
-        return user.getRole().getAuthority().getAuthority().replace("ROLE_", "");
+        return "GUEST";
     }
+
 
     private UserDto convertToDto(User user) {
         return UserDto.builder()

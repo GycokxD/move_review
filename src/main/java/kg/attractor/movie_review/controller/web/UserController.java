@@ -39,7 +39,7 @@ public class UserController {
         model.addAttribute("user", user);
 
         String userType = userService.determineUserType(user.getId());
-        model.addAttribute("userType", userType);
+        model.addAttribute("userType", userService.determineUserType(user.getId()));
 
         if ("APPLICANT".equals(userType)) {
             model.addAttribute("resumes", resumeService.getResumesByUserId(user.getId()));
