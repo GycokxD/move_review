@@ -1,5 +1,5 @@
 <#import "../layout.ftlh" as layout>
-<@layout.layout "Редактирование профиля">
+<@layout.layout title="Редактирование профиля" active="profile">
     <div class="card">
         <h2>Редактирование профиля</h2>
 
@@ -12,19 +12,16 @@
 
         <form action="/web/user/edit" method="post" enctype="multipart/form-data">
             <div class="form-group">
-                            <label>Аватар профиля:</label>
-                            <#if user.avatar??>
-                                <div class="current-avatar">
-                                    <img src="/avatars/${user.avatar}"
-                                         alt="Текущий аватар"
-                                         style="max-width: 200px; display: block; margin: 10px 0;">
-                                </div>
-                            </#if>
-                            <input type="file" name="avatarFile" accept="image/png, image/jpeg">
-                            <small class="form-text text-muted">
-                                Максимальный размер файла: 5MB. Допустимые форматы: JPEG, PNG
-                            </small>
-                        </div>
+                                <label>Аватар профиля:</label>
+                                <#if user.avatar?? && user.avatar?has_content>
+                                    <div class="current-avatar">
+                                        <img src="/images/avatars/${user.avatar}"
+                                             alt="Текущий аватар"
+                                             style="max-width: 200px;">
+                                    </div>
+                                </#if>
+                                <input type="file" name="avatarFile" accept="image/png, image/jpeg">
+                            </div>
 
             <div class="form-group">
                 <label for="name">Имя:</label>

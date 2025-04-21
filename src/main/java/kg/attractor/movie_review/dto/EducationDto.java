@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 public class EducationDto {
     private Integer id;
     private Integer resumeId;
+    @NotBlank
     private String institution;
     private String program;
     private LocalDateTime startDate;

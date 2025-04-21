@@ -2,6 +2,7 @@ package kg.attractor.movie_review.controller.web;
 
 
 import jakarta.validation.Valid;
+import kg.attractor.movie_review.dto.ResumeDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.service.CategoryService;
@@ -84,6 +85,14 @@ public class VacancyController {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("errors", bindingResult.getAllErrors());
             return "redirect:/web/vacancies/" + id + "/edit";
+        }
+
+        UserDto currentUser = userService.getUserByEmail(authentication.getName());
+        VacancyDto existingVacancy = vacancyService.getVacancyById(id);
+
+        if (existingVacancy.getAuthorId() != currentUser.getId()) {
+            redirectAttributes.addFlashAttribute("error", "Нет прав на редактирование");
+            return "redirect:/web/vacancies";
         }
 
         try {

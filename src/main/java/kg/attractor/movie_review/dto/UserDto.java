@@ -14,29 +14,33 @@ import org.springframework.web.multipart.MultipartFile;
 @NoArgsConstructor
 public class UserDto {
     private Integer id;
-    @NotBlank
+
+    @NotBlank(message = "Имя обязательно")
     private String name;
-    @NotBlank
+
+    @NotBlank(message = "Фамилия обязательна")
     private String surname;
-    @NotNull
-    @Positive
-    @Max(100)
+
+    @NotNull(message = "Возраст обязателен")
+    @Positive(message = "Возраст должен быть положительным")
+    @Max(value = 100, message = "Возраст не может превышать 100 лет")
     private Integer age;
-    @NotBlank
-    @Email
+
+    @NotBlank(message = "Email обязателен")
+    @Email(message = "Email должен быть корректным")
     private String email;
+
     @NotBlank
     @Size(min = 4, max = 24, message = "Length must be >= 4 and <= 24")
     @Pattern(regexp = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).+$", message = "Should contain at least one uppercase letter, one number")
     private String password;
-    @NotBlank
-    @NumberFormat
+
+    @NotBlank(message = "Номер телефона обязателен")
     private String phoneNumber;
 
-    @NotNull
     private MultipartFile avatarFile;
 
-    private String avatar;
+    private String avatar = "";
 
     @NotNull
     private boolean enabled;

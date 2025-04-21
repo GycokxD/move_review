@@ -1,7 +1,9 @@
 package kg.attractor.movie_review.controller.web;
 
 
+import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.UserDto;
+import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.service.ResumeService;
 import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
@@ -49,18 +51,32 @@ public class UserController {
     }
 
     @GetMapping("/edit")
-    public String editProfile(Model model, Principal principal) {
-        UserDto user = userService.getUserByEmail(principal.getName());
-        model.addAttribute("user", user);
-        return "user/edit";
+    public String editProfile(Model model, Principal principal, RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            redirectAttributes.addFlashAttribute("error", "Требуется авторизация");
+            return "redirect:/web/auth/login";
+        }
+
+        try {
+            UserDto user = userService.getUserByEmail(principal.getName());
+            model.addAttribute("user", user);
+            return "user/edit";
+        } catch (UserNotFoundException e) {
+            redirectAttributes.addFlashAttribute("error", "Пользователь не найден");
+            return "redirect:/web/auth/login";
+        }
     }
 
     @PostMapping("/edit")
     public String updateProfile(
-            @ModelAttribute UserDto userDto,
+            @Valid @ModelAttribute UserDto userDto,
             BindingResult bindingResult,
             Principal principal,
             RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            return "user/edit";
+        }
 
         try {
             UserDto currentUser = userService.getUserByEmail(principal.getName());

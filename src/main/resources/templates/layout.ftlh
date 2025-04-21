@@ -1,4 +1,4 @@
-<#macro layout title active="">
+<#macro layout title="" active="">
 <!DOCTYPE html>
 <html lang="ru">
 <head>

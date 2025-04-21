@@ -2,12 +2,10 @@ package kg.attractor.movie_review.controller;
 
 import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.RegistrationDto;
-import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
