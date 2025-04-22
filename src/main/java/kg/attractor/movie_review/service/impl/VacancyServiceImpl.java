@@ -14,6 +14,8 @@ import kg.attractor.movie_review.repositories.VacancyRepository;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -175,5 +177,25 @@ public class VacancyServiceImpl implements VacancyService {
         vacancy.setActive(dto.getIsActive());
         vacancy.setAuthor(author);
         vacancy.setUpdatedTime(LocalDateTime.now());
+    }
+
+    @Override
+    public List<VacancyDto> getVacancies(int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page - 1, pageSize, Sort.by("createdDate").descending());
+        return vacancyRepository.findAll(pageable)
+                .map(this::convertToDto)
+                .getContent();
+    }
+
+    @Override
+    public int countTotalPages(int pageSize) {
+        return (int) Math.ceil((double) vacancyRepository.count() / pageSize);
+    }
+
+    @Override
+    public int checkPage(Integer page, int pageSize) {
+        if (page == null || page < 1) return 1;
+        int total = countTotalPages(pageSize);
+        return Math.min(page, total);
     }
 }

@@ -13,6 +13,9 @@ import kg.attractor.movie_review.repositories.*;
 import kg.attractor.movie_review.service.ResumeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -249,5 +252,25 @@ public class ResumeServiceImpl implements ResumeService {
                 throw new IllegalArgumentException("Company name is required");
             }
         });
+    }
+
+    @Override
+    public List<ResumeDto> getResumes(int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page - 1, pageSize, Sort.by("createdDate").descending());
+        return resumeRepository.findAll(pageable)
+                .map(this::convertToDto)
+                .getContent();
+    }
+
+    @Override
+    public int countTotalPages(int pageSize) {
+        return (int) Math.ceil((double) resumeRepository.count() / pageSize);
+    }
+
+    @Override
+    public int checkPage(Integer page, int pageSize) {
+        if (page == null || page < 1) return 1;
+        int total = countTotalPages(pageSize);
+        return Math.min(page, total);
     }
 }

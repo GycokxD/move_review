@@ -22,4 +22,10 @@ public interface ResumeService {
     List<ResumeDto> getAllResumes();
 
     void deleteResume(int id, int userId);
+
+    List<ResumeDto> getResumes(int page, int pageSize);
+
+    int countTotalPages(int pageSize);
+
+    int checkPage(Integer page, int pageSize);
 }

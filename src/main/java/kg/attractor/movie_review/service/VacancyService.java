@@ -24,4 +24,10 @@ public interface VacancyService {
     void deleteVacancy(int id);
 
     void  toggleVacancyStatus(int id, boolean isActive);
+
+    List<VacancyDto> getVacancies(int page, int pageSize);
+
+    int countTotalPages(int pageSize);
+
+    int checkPage(Integer page, int pageSize);
 }

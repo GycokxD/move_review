@@ -25,12 +25,23 @@ public class VacancyController {
     private final CategoryService categoryService;
 
     @GetMapping
-    public String listVacancies(Model model, Authentication authentication) {
-        model.addAttribute("vacancies", vacancyService.getAllVacancies());
+    public String listVacancies(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            Model model,
+            Authentication authentication) {
+
+        int pageSize = 10;
+        page = vacancyService.checkPage(page, pageSize);
+
+        model.addAttribute("vacancies", vacancyService.getVacancies(page, pageSize));
         model.addAttribute("userType",
                 userService.determineUserType(userService.getUserByEmail(authentication.getName()).getId()));
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", vacancyService.countTotalPages(pageSize));
+
         return "vacancy/list";
     }
+
 
     @GetMapping("/create")
     public String showCreateForm(Model model) {

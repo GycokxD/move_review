@@ -31,5 +31,20 @@
         <#else>
             <p>Резюме не найдены</p>
         </#if>
+        <#if totalPages gt 1>
+        <div class="pagination">
+            <#if currentPage gt 1>
+                <a href="?page=${currentPage - 1}" class="page-link">Предыдущая</a>
+            </#if>
+
+            <#list 1..totalPages as p>
+                <a href="?page=${p}" class="page-link ${(p == currentPage)?then('active','')}">${p}</a>
+            </#list>
+
+            <#if currentPage lt totalPages>
+                <a href="?page=${currentPage + 1}" class="page-link">Следующая</a>
+            </#if>
+        </div>
+        </#if>
     </div>
 </@layout.layout>

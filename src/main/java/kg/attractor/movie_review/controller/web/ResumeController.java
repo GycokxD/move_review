@@ -25,10 +25,20 @@ public class ResumeController {
     private final CategoryService categoryService;
 
     @GetMapping
-    public String listResumes(Model model, Authentication authentication) {
-        model.addAttribute("resumes", resumeService.getAllResumes());
+    public String listResumes(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            Model model,
+            Authentication authentication) {
+
+        int pageSize = 10;
+        page = resumeService.checkPage(page, pageSize);
+
+        model.addAttribute("resumes", resumeService.getResumes(page, pageSize));
         model.addAttribute("userType",
                 userService.determineUserType(userService.getUserByEmail(authentication.getName()).getId()));
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", resumeService.countTotalPages(pageSize));
+
         return "resume/list";
     }
 
