@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/web/resumes/").hasAuthority("APPLICANT")
                         .requestMatchers(HttpMethod.DELETE, "/web/resumes/").hasAuthority("APPLICANT")
                         .requestMatchers(HttpMethod.POST, "/web/resumes/").hasAuthority("APPLICANT")
-                        .requestMatchers("/web/vacancies").fullyAuthenticated()
+                        .requestMatchers("/web/vacancies").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/web/vacancies").hasAuthority("EMPLOYER")
                         .requestMatchers(HttpMethod.DELETE, "/web/vacancies").hasAuthority("EMPLOYER")
                         .requestMatchers(HttpMethod.POST, "/web/vacancies/").hasAuthority("EMPLOYER")

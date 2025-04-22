@@ -12,7 +12,6 @@ import kg.attractor.movie_review.repositories.CategoryRepository;
 import kg.attractor.movie_review.repositories.UserRepository;
 import kg.attractor.movie_review.repositories.VacancyRepository;
 import kg.attractor.movie_review.service.CategoryService;
-import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,8 +29,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class VacancyServiceImpl implements VacancyService {
     private final VacancyRepository vacancyRepository;
-    private final CategoryService categoryService;
-    private final UserService userService;
+    private final CategoryRepository categoryRepository;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
@@ -45,10 +44,8 @@ public class VacancyServiceImpl implements VacancyService {
     @Override
     @Transactional
     public List<VacancyDto> getVacanciesByCategory(int categoryId) {
-        Category category = categoryService.getCategoryById(categoryId);
-        if (category == null) {
-            throw new CategoryNotFoundException();
-        }
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(CategoryNotFoundException::new);
 
         return vacancyRepository.findAllByCategory(category)
                 .stream()
@@ -76,10 +73,8 @@ public class VacancyServiceImpl implements VacancyService {
     @Override
     @Transactional
     public List<VacancyDto> getVacanciesByAuthor(int authorId) {
-        User author = userService.getUserEntityById(authorId);
-        if (author == null) {
-            throw new UserNotFoundException();
-        }
+        User author = userRepository.findById(authorId)
+                .orElseThrow(UserNotFoundException::new);
 
         return vacancyRepository.findAllByAuthor(author)
                 .stream()
@@ -98,15 +93,11 @@ public class VacancyServiceImpl implements VacancyService {
 
     @Override
     public int createVacancy(VacancyDto vacancyDto) {
-        Category category = categoryService.getCategoryById(vacancyDto.getCategoryId());
-        if(category == null) {
-            throw new CategoryNotFoundException();
-        }
+        Category category = categoryRepository.findById(vacancyDto.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
-        User author = userService.getUserEntityById(vacancyDto.getAuthorId());
-        if(author == null) {
-            throw new UserNotFoundException();
-        }
+        User author = userRepository.findById(vacancyDto.getAuthorId())
+                .orElseThrow(UserNotFoundException::new);
 
         Vacancy vacancy = convertToEntity(vacancyDto, category, author);
         Vacancy savedVacancy = vacancyRepository.save(vacancy);
@@ -119,15 +110,11 @@ public class VacancyServiceImpl implements VacancyService {
         Vacancy existing = vacancyRepository.findById(id)
                 .orElseThrow(VacancyNotFoundException::new);
 
-        Category category = categoryService.getCategoryById(vacancyDto.getCategoryId());
-        if(category == null) {
-            throw new CategoryNotFoundException();
-        }
+        Category category = categoryRepository.findById(vacancyDto.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
-        User author = userService.getUserEntityById(vacancyDto.getAuthorId());
-        if(author == null) {
-            throw new UserNotFoundException();
-        }
+        User author = userRepository.findById(vacancyDto.getAuthorId())
+                .orElseThrow(UserNotFoundException::new);
 
         updateEntity(existing, vacancyDto, category, author);
         vacancyRepository.save(existing);

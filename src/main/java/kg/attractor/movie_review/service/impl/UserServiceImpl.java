@@ -10,9 +10,7 @@ import kg.attractor.movie_review.model.Authority;
 import kg.attractor.movie_review.model.Role;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.repositories.*;
-import kg.attractor.movie_review.service.ResumeService;
 import kg.attractor.movie_review.service.UserService;
-import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
@@ -30,8 +28,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final AuthorityRepository authorityRepository;
-    private final VacancyService vacancyService;
-    private final ResumeService resumeService;
+    private final VacancyRepository vacancyRepository;
+    private final ResumeRepository resumeRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -154,10 +152,18 @@ public class UserServiceImpl implements UserService {
     }
 
     public String determineUserType(int userId) {
-        User user = getUserEntityById(userId);
-        boolean hasVacancies = !vacancyService.getVacanciesByAuthor(user.getId()).isEmpty();
-        boolean hasResumes = !resumeService.getResumesByUserId(user.getId()).isEmpty();
-        return hasVacancies ? "EMPLOYER" : hasResumes ? "APPLICANT" : "GUEST";
+        User user = userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new);
+
+        if (!vacancyRepository.findAllByAuthor(user).isEmpty()) {
+            return "EMPLOYER";
+        }
+
+        if (!resumeRepository.findAllByApplicant(user).isEmpty()) {
+            return "APPLICANT";
+        }
+
+        return "GUEST";
     }
 
 
