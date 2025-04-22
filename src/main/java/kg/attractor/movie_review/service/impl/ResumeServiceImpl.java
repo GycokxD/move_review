@@ -10,7 +10,9 @@ import kg.attractor.movie_review.exceptions.ResumeNotFoundException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.model.*;
 import kg.attractor.movie_review.repositories.*;
+import kg.attractor.movie_review.service.CategoryService;
 import kg.attractor.movie_review.service.ResumeService;
+import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
@@ -25,10 +27,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-@Transactional
 public class ResumeServiceImpl implements ResumeService {
-    private final CategoryRepository categoryRepository;
-    private final UserRepository userRepository;
+    private final CategoryService categoryService;
+    private final UserService userService;
     private final ResumeRepository resumeRepository;
     private final EducationRepository educationRepository;
     private final WorkExperienceRepository workExperienceRepository;
@@ -44,9 +45,7 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     @Transactional
     public List<ResumeDto> getResumesByCategory(int categoryId) {
-        Category category = categoryRepository.findById(categoryId)
-                .orElseThrow(CategoryNotFoundException::new);
-
+        Category category = categoryService.getCategoryById(categoryId);
         return resumeRepository.findAllByCategory(category).stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
@@ -55,9 +54,7 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     @Transactional
     public List<ResumeDto> getResumesByUserId(int userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(UserNotFoundException::new);
-
+        User user = userService.getUserEntityById(userId);
         return resumeRepository.findAllByApplicant(user).stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
@@ -73,11 +70,15 @@ public class ResumeServiceImpl implements ResumeService {
     public int createResume(ResumeRequest request, int applicantId) {
         validateWorkExperience(request.getWorkExperience());
 
-        Category category = categoryRepository.findById(request.getCategoryId())
-                .orElseThrow(CategoryNotFoundException::new);
+        Category category = categoryService.getCategoryById(request.getCategoryId());
+        if(category == null) {
+            throw new CategoryNotFoundException();
+        }
 
-        User applicant = userRepository.findById(applicantId)
-                .orElseThrow(UserNotFoundException::new);
+        User applicant = userService.getUserEntityById(applicantId);
+        if(applicant == null) {
+            throw new UserNotFoundException();
+        }
 
         Resume resume = convertToEntity(request, applicant, category);
         Resume savedResume = resumeRepository.save(resume);
@@ -118,8 +119,10 @@ public class ResumeServiceImpl implements ResumeService {
             throw new SecurityException("User is not owner of this resume");
         }
 
-        Category category = categoryRepository.findById(request.getCategoryId())
-                .orElseThrow(CategoryNotFoundException::new);
+        Category category = categoryService.getCategoryById(request.getCategoryId());
+        if (category == null) {
+            throw new CategoryNotFoundException();
+        }
 
         updateResumeFields(resume, request, category);
         updateEducations(request.getEducation(), resume);

@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.service.impl;
 
+import kg.attractor.movie_review.exceptions.CategoryNotFoundException;
 import kg.attractor.movie_review.model.Category;
 import kg.attractor.movie_review.repositories.CategoryRepository;
 import kg.attractor.movie_review.service.CategoryService;
@@ -16,5 +17,11 @@ public class CategoryServiceimpl implements CategoryService {
     @Override
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
+    }
+
+    @Override
+    public Category getCategoryById(int categoryId) {
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(CategoryNotFoundException::new);
     }
 }

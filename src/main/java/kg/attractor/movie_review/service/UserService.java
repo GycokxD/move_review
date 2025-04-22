@@ -3,6 +3,7 @@ package kg.attractor.movie_review.service;
 import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
+import kg.attractor.movie_review.model.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
@@ -26,4 +27,6 @@ public interface UserService extends UserDetailsService {
     boolean haveUserInSystem(String email);
 
     String determineUserType(int userId);
+
+    User getUserEntityById(int userId);
 }
