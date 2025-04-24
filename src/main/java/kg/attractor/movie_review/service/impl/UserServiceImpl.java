@@ -7,6 +7,7 @@ import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.RoleNotFoundException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
 import kg.attractor.movie_review.model.Authority;
+import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.Role;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.repositories.*;
@@ -151,6 +152,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.existsByEmail(email);
     }
 
+    @Transactional
     public String determineUserType(int userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
@@ -184,5 +186,19 @@ public class UserServiceImpl implements UserService {
     public User getUserEntityById(int userId) {
         return userRepository.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
+    }
+
+    @Transactional
+    @Override
+    public User getUserEntityByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    }
+
+    @Transactional
+    @Override
+    public List<Resume> getUserResumes(String email) {
+        User user = getUserEntityByEmail(email);
+        return resumeRepository.findByApplicant(user);
     }
 }

@@ -1,8 +1,10 @@
 package kg.attractor.movie_review.service;
 
+import jakarta.transaction.Transactional;
 import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
+import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
@@ -29,4 +31,10 @@ public interface UserService extends UserDetailsService {
     String determineUserType(int userId);
 
     User getUserEntityById(int userId);
+
+    @Transactional()
+    User getUserEntityByEmail(String email);
+
+    @Transactional()
+    List<Resume> getUserResumes(String email);
 }

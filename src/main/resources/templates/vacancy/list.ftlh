@@ -20,9 +20,7 @@
                         <#if userType == "EMPLOYER">
                             <a href="/web/vacancies/${vacancy.id}/edit" class="btn btn-primary">Редактировать</a>
                         <#elseif userType == "APPLICANT">
-                            <form action="/web/vacancies/${vacancy.id}/apply" method="post">
-                                <button type="submit" class="btn btn-primary">Откликнуться</button>
-                            </form>
+                            <a href="/web/applications/apply/${vacancy.id}" class="btn btn-sm btn-outline-primary">Откликнуться</a>
                         </#if>
                     </div>
                 </div>

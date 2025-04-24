@@ -15,8 +15,14 @@ public class MainController {
 
     @GetMapping("/")
     public String home(Model model, Authentication authentication) {
-        UserDto user = userService.getUserByEmail(authentication.getName());
-        model.addAttribute("userType", userService.determineUserType(user.getId()));
+        String userType = "GUEST";
+
+        if (authentication != null && authentication.isAuthenticated()) {
+            UserDto user = userService.getUserByEmail(authentication.getName());
+            userType = userService.determineUserType(user.getId());
+        }
+
+        model.addAttribute("userType", userType);
         return "home";
     }
 }
