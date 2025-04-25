@@ -2,7 +2,6 @@ package kg.attractor.movie_review.service;
 
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.model.Vacancy;
-import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
@@ -34,4 +33,8 @@ public interface VacancyService {
     List<VacancyDto> getVacanciesSortedByDate(int page, int pageSize);
 
     List<VacancyDto> getVacanciesSortedByResponses(int page, int pageSize);
+
+    Vacancy getVacancyEntityById(int id);
+
+    List<Vacancy> getVacancyEntitiesByAuthor(int authorId);
 }

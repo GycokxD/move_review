@@ -12,8 +12,12 @@ import kg.attractor.movie_review.repositories.RespondedApplicantRepository;
 import kg.attractor.movie_review.repositories.ResumeRepository;
 import kg.attractor.movie_review.repositories.VacancyRepository;
 import kg.attractor.movie_review.service.ApplicationService;
+import kg.attractor.movie_review.service.ResumeService;
 import kg.attractor.movie_review.service.UserService;
+import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,24 +26,25 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ApplicationServiceImpl implements ApplicationService {
     private final RespondedApplicantRepository applicationRepo;
-    private final ResumeRepository resumeRepo;
-    private final VacancyRepository vacancyRepo;
     private final UserService userService;
+    @Lazy
+    @Autowired
+    private  ResumeService resumeService;
+    @Lazy
+    @Autowired
+    private  VacancyService vacancyService;
 
     @Override
     @Transactional
     public void applyToVacancy(int resumeId, int vacancyId, String email) {
         User user = userService.getUserEntityByEmail(email);
-
-        Resume resume = resumeRepo.findById(resumeId)
-                .orElseThrow(ResumeNotFoundException::new);
+        Resume resume = resumeService.getResumeEntityById(resumeId);
 
         if (!resume.getApplicant().getId().equals(user.getId())) {
             throw new SecurityException("Это резюме не принадлежит вам");
         }
 
-        Vacancy vacancy = vacancyRepo.findById(vacancyId)
-                .orElseThrow(VacancyNotFoundException::new);
+        Vacancy vacancy = vacancyService.getVacancyEntityById(vacancyId);
 
         if (applicationRepo.existsByResumeAndVacancy(resume, vacancy)) {
             throw new IllegalStateException("Вы уже откликались на эту вакансию");
@@ -57,6 +62,6 @@ public class ApplicationServiceImpl implements ApplicationService {
     @Override
     public List<Resume> getUserResumes(String email) {
         User user = userService.getUserEntityByEmail(email);
-        return resumeRepo.findByApplicant(user);
+        return resumeService.getResumeEntitiesByUserId(user.getId());
     }
 }

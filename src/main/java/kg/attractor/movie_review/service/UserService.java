@@ -32,7 +32,4 @@ public interface UserService{
 
     @Transactional()
     User getUserEntityByEmail(String email);
-
-    @Transactional()
-    List<Resume> getUserResumes(String email);
 }

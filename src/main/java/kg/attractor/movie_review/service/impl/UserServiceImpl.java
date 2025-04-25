@@ -6,14 +6,18 @@ import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.RoleNotFoundException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
-import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.Role;
 import kg.attractor.movie_review.model.User;
-import kg.attractor.movie_review.repositories.*;
+import kg.attractor.movie_review.repositories.RoleRepository;
+import kg.attractor.movie_review.repositories.UserRepository;
+import kg.attractor.movie_review.service.ResumeService;
 import kg.attractor.movie_review.service.UserService;
+import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,9 +32,13 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final VacancyRepository vacancyRepository;
-    private final ResumeRepository resumeRepository;
     private final PasswordEncoder passwordEncoder;
+    @Lazy
+    @Autowired
+    private ResumeService resumeService;
+    @Lazy
+    @Autowired
+    private VacancyService vacancyService;
 
     @Override
     public void register(RegistrationDto registrationDto) {
@@ -124,14 +132,11 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     public String determineUserType(int userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(UserNotFoundException::new);
-
-        if (!vacancyRepository.findAllByAuthor(user).isEmpty()) {
+        if (!vacancyService.getVacancyEntitiesByAuthor(userId).isEmpty()) {
             return "EMPLOYER";
         }
 
-        if (!resumeRepository.findAllByApplicant(user).isEmpty()) {
+        if (!resumeService.getResumeEntitiesByUserId(userId).isEmpty()) {
             return "APPLICANT";
         }
 
@@ -158,17 +163,9 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(UserNotFoundException::new);
     }
 
-    @Transactional
     @Override
     public User getUserEntityByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-    }
-
-    @Transactional
-    @Override
-    public List<Resume> getUserResumes(String email) {
-        User user = getUserEntityByEmail(email);
-        return resumeRepository.findByApplicant(user);
     }
 }

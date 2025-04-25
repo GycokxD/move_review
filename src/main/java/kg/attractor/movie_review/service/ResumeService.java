@@ -28,4 +28,8 @@ public interface ResumeService {
     int countTotalPages(int pageSize);
 
     int checkPage(Integer page, int pageSize);
+
+    Resume getResumeEntityById(int id);
+
+    List<Resume> getResumeEntitiesByUserId(int userId);
 }
