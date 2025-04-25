@@ -11,6 +11,7 @@
         </#if>
 
         <form action="/web/user/edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <div class="form-group">
                                 <label>Аватар профиля:</label>
                                 <#if user.avatar?? && user.avatar?has_content>

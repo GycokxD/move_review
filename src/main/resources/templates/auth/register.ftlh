@@ -11,6 +11,7 @@
         </#if>
 
         <form action="/web/auth/register" method="post" enctype="multipart/form-data" class="registration-form">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <div class="form-group">
                 <label class="form-label">Тип аккаунта *</label>
                 <div class="radio-group">

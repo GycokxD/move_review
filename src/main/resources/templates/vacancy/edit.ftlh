@@ -13,6 +13,7 @@
 
         <form action="/web/vacancies/${vacancy.id}/edit" method="post">
             <input type="hidden" name="_method" value="PUT">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
             <div class="form-group">
                 <label for="name">Название:</label>

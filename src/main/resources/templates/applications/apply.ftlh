@@ -3,6 +3,7 @@
     <div class="card">
         <h2>Отклик на вакансию</h2>
         <form action="/web/applications/apply" method="post">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <input type="hidden" name="vacancyId" value="${vacancyId}">
 
             <div class="form-group">

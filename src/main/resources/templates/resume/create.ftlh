@@ -12,6 +12,7 @@
         </#if>
 
         <form action="/web/resumes/create" method="post">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <div class="form-group">
                 <label for="name">Название:</label>
                 <input type="text" id="name" name="name"

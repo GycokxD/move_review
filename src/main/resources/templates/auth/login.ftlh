@@ -10,6 +10,7 @@
         </#if>
 
         <form action="/auth/login" method="post">
+            <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <div class="form-group">
                 <label for="username">Email:</label>
                 <input type="email" id="username" name="username" class="form-control"
