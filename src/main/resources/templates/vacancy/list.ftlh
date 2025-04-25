@@ -7,6 +7,16 @@
             <a href="/web/vacancies/create" class="btn btn-primary">Создать новую вакансию</a>
         </#if>
 
+       <form action="/web/vacancies" method="get">
+           <div class="form-group">
+               <label for="sort">Сортировка по:</label>
+               <select id="sort" name="sort" class="form-control" onchange="this.form.submit()">
+                   <option value="date" <#if sort == 'date'>selected</#if>>Дате публикации</option>
+                   <option value="responses" <#if sort == 'responses'>selected</#if>>Количество откликов</option>
+               </select>
+           </div>
+       </form>
+
         <div class="vacancy-list">
             <#list vacancies as vacancy>
                 <div class="vacancy-item">

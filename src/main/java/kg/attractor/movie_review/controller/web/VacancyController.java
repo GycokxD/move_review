@@ -16,6 +16,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/web/vacancies")
 @RequiredArgsConstructor
@@ -27,17 +29,26 @@ public class VacancyController {
     @GetMapping
     public String listVacancies(
             @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "date") String sort,
             Model model,
             Authentication authentication) {
 
         int pageSize = 10;
         page = vacancyService.checkPage(page, pageSize);
 
+        List<VacancyDto> vacancies;
+        if ("responses".equals(sort)) {
+            vacancies = vacancyService.getVacanciesSortedByResponses(page, pageSize);
+        } else {
+            vacancies = vacancyService.getVacanciesSortedByDate(page, pageSize);
+        }
+
         model.addAttribute("vacancies", vacancyService.getVacancies(page, pageSize));
         model.addAttribute("userType",
                 userService.determineUserType(userService.getUserByEmail(authentication.getName()).getId()));
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", vacancyService.countTotalPages(pageSize));
+        model.addAttribute("sort", sort);
 
         return "vacancy/list";
     }

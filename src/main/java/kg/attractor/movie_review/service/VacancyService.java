@@ -30,4 +30,8 @@ public interface VacancyService {
     int countTotalPages(int pageSize);
 
     int checkPage(Integer page, int pageSize);
+
+    List<VacancyDto> getVacanciesSortedByDate(int page, int pageSize);
+
+    List<VacancyDto> getVacanciesSortedByResponses(int page, int pageSize);
 }

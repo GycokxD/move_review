@@ -11,7 +11,6 @@ import kg.attractor.movie_review.model.Vacancy;
 import kg.attractor.movie_review.repositories.CategoryRepository;
 import kg.attractor.movie_review.repositories.UserRepository;
 import kg.attractor.movie_review.repositories.VacancyRepository;
-import kg.attractor.movie_review.service.CategoryService;
 import kg.attractor.movie_review.service.VacancyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -197,5 +196,18 @@ public class VacancyServiceImpl implements VacancyService {
         if (page == null || page < 1) return 1;
         int total = countTotalPages(pageSize);
         return Math.min(page, total);
+    }
+
+    @Override
+    public List<VacancyDto> getVacanciesSortedByDate(int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page - 1, pageSize, Sort.by("createdDate").descending());
+        return vacancyRepository.findAll(pageable)
+                .map(this::convertToDto)
+                .getContent();
+    }
+
+    @Override
+    public List<VacancyDto> getVacanciesSortedByResponses(int page, int pageSize) {
+        return getVacanciesSortedByDate(page, pageSize);
     }
 }
