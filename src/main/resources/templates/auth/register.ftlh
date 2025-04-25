@@ -6,6 +6,9 @@
         <#if error??>
             <div class="alert alert-danger">${error}</div>
         </#if>
+        <#if success??>
+            <div class="alert alert-success">${success}</div>
+        </#if>
 
         <form action="/web/auth/register" method="post" enctype="multipart/form-data" class="registration-form">
             <div class="form-group">
