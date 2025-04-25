@@ -2,15 +2,13 @@ package kg.attractor.movie_review.service;
 
 import jakarta.transaction.Transactional;
 import kg.attractor.movie_review.dto.RegistrationDto;
-import kg.attractor.movie_review.dto.RespondedApplicantDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
 
 import java.util.List;
 
-public interface UserService extends UserDetailsService {
+public interface UserService{
 
     void register(RegistrationDto registrationDto);
 

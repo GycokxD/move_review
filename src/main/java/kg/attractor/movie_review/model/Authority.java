@@ -3,6 +3,8 @@ package kg.attractor.movie_review.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.Collection;
+
 @Getter
 @Setter
 @Builder
@@ -16,4 +18,7 @@ public class Authority {
     private Integer id;
 
     private String authority;
+
+    @ManyToMany(mappedBy = "authorities")
+    private Collection<Role> roles;
 }

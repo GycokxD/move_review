@@ -6,7 +6,6 @@ import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.EmailAlreadyExistsException;
 import kg.attractor.movie_review.exceptions.RoleNotFoundException;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
-import kg.attractor.movie_review.model.Authority;
 import kg.attractor.movie_review.model.Resume;
 import kg.attractor.movie_review.model.Role;
 import kg.attractor.movie_review.model.User;
@@ -15,12 +14,13 @@ import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -28,7 +28,6 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final AuthorityRepository authorityRepository;
     private final VacancyRepository vacancyRepository;
     private final ResumeRepository resumeRepository;
     private final PasswordEncoder passwordEncoder;
@@ -39,11 +38,8 @@ public class UserServiceImpl implements UserService {
             throw new EmailAlreadyExistsException();
         }
 
-        String authorityName = registrationDto.getAccountType().toUpperCase();
-        Authority authority = authorityRepository.findByAuthority(authorityName)
-                .orElseThrow(RoleNotFoundException::new);
-
-        Role role = roleRepository.findByAuthority(authority)
+        String roleName = registrationDto.getAccountType().toUpperCase();
+        Role role = roleRepository.findByRole(roleName)
                 .orElseThrow(RoleNotFoundException::new);
 
         User user = User.builder()
@@ -53,25 +49,11 @@ public class UserServiceImpl implements UserService {
                 .email(registrationDto.getEmail())
                 .password(passwordEncoder.encode(registrationDto.getPassword()))
                 .phoneNumber(registrationDto.getPhoneNumber())
-                .role(role)
+                .roles(Set.of(role))
                 .enabled(true)
                 .build();
 
         userRepository.save(user);
-    }
-
-    private Authority createAuthority(String authorityName) {
-        Authority newAuthority = Authority.builder()
-                .authority(authorityName)
-                .build();
-        return authorityRepository.save(newAuthority);
-    }
-
-    private Role createRoleWithAuthority(Authority authority) {
-        Role newRole = Role.builder()
-                .authority(authority)
-                .build();
-        return roleRepository.save(newRole);
     }
 
     @Override
@@ -79,7 +61,7 @@ public class UserServiceImpl implements UserService {
     public UserDto getUserByEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(UserNotFoundException::new);
-        Hibernate.initialize(user.getRole().getAuthority());
+        Hibernate.initialize(user.getRoles());
         return convertToDto(user);
     }
 
@@ -135,18 +117,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-
-        return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .authorities(user.getRole().getAuthority().getAuthority())
-                .build();
-    }
-
-    @Override
     @Transactional
     public boolean haveUserInSystem(String email) {
         return userRepository.existsByEmail(email);
@@ -178,7 +148,7 @@ public class UserServiceImpl implements UserService {
                 .email(user.getEmail())
                 .phoneNumber(user.getPhoneNumber())
                 .avatar(user.getAvatar())
-                .roleId(user.getRole().getId())
+                .roleId(user.getRoles().stream().map(Role::getId).collect(Collectors.toSet()))
                 .build();
     }
 

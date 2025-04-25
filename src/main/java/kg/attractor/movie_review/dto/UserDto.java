@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.NumberFormat;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Set;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -46,5 +48,6 @@ public class UserDto {
     private boolean enabled;
 
     @NotNull
-    private Integer roleId;
+    @NotEmpty
+    private Set<Integer> roleId;
 }

@@ -9,5 +9,5 @@ import java.util.Optional;
 
 @Repository
 public interface RoleRepository extends JpaRepository<Role, Integer> {
-    Optional<Role> findByAuthority(Authority authority);
+    Optional<Role> findByRole(String role);
 }
