@@ -30,10 +30,8 @@ public class ResumeRequest {
     private boolean active;
 
     @Valid
-    @NotEmpty(message = "Добавьте хотя бы одно место работы")
     private List<WorkExperienceDto> workExperience;
 
     @Valid
-    @NotEmpty(message = "Добавьте информацию об образовании")
     private List<EducationDto> education;
 }

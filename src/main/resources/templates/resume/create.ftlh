@@ -61,14 +61,14 @@
             <div class="form-group">
                 <input type="text" name="education[0].institution"
                        class="form-control" placeholder="Учебное заведение"
-                       required value="${(resumeRequest.education[0].institution)!''}">
+                       value="${(resumeRequest.education[0].institution)!''}">
             </div>
 
             <h3>Опыт работы</h3>
             <div class="form-group">
                 <input type="text" name="workExperience[0].companyName"
                        class="form-control" placeholder="Компания"
-                       required value="${(resumeRequest.workExperience[0].companyName)!''}">
+                       value="${(resumeRequest.workExperience[0].companyName)!''}">
             </div>
             <div class="form-group">
                 <input type="number" name="workExperience[0].years"

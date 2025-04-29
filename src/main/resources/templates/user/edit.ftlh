@@ -12,40 +12,40 @@
 
         <form action="/web/user/edit" method="post" enctype="multipart/form-data">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-            <div class="form-group">
-                                <label>Аватар профиля:</label>
-                                <#if user.avatar?? && user.avatar?has_content>
-                                    <div class="current-avatar">
-                                        <img src="/images/avatars/${user.avatar}"
-                                             alt="Текущий аватар"
-                                             style="max-width: 200px;">
-                                    </div>
-                                </#if>
-                                <input type="file" name="avatarFile" accept="image/png, image/jpeg">
-                            </div>
 
+            <!-- Аватар -->
+            <div class="form-group">
+                <label>Аватар профиля:</label>
+                <#if user.avatar?? && user.avatar?has_content>
+                    <div class="current-avatar">
+                        <img src="/images/avatars/${user.avatar}" alt="Текущий аватар" style="max-width: 200px;">
+                    </div>
+                </#if>
+                <input type="file" name="avatarFile" accept="image/png, image/jpeg">
+            </div>
+
+            <!-- Основные поля -->
             <div class="form-group">
                 <label for="name">Имя:</label>
-                <input type="text" id="name" name="name"
-                       value="${user.name!''}" required>
+                <input type="text" id="name" name="name" value="${user.name!''}" required>
+                <#if (spring.status.errorMessages["name"])??>
+                    <div class="error">${spring.status.errorMessages["name"]}</div>
+                </#if>
             </div>
 
             <div class="form-group">
                 <label for="surname">Фамилия:</label>
-                <input type="text" id="surname" name="surname"
-                       value="${user.surname!''}">
+                <input type="text" id="surname" name="surname" value="${user.surname!''}">
             </div>
 
             <div class="form-group">
                 <label for="age">Возраст:</label>
-                <input type="text" id="age" name="age"
-                       value="${user.age!''}">
+                <input type="number" id="age" name="age" value="${user.age!''}">
             </div>
 
             <div class="form-group">
                 <label for="phoneNumber">Номер телефона:</label>
-                <input type="text" id="phoneNumber" name="phoneNumber"
-                       value="${user.phoneNumber!''}">
+                <input type="text" id="phoneNumber" name="phoneNumber" value="${user.phoneNumber!''}">
             </div>
 
             <button type="submit" class="btn btn-primary">Сохранить</button>

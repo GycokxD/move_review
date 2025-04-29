@@ -69,23 +69,29 @@ public class UserController {
 
     @PostMapping("/edit")
     public String updateProfile(
-            @Valid @ModelAttribute UserDto userDto,
+            @Valid @ModelAttribute("user") UserDto userDto,
             BindingResult bindingResult,
+            Model model,
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
-        if (bindingResult.hasErrors()) {
-            return "user/edit";
+        if (principal == null) {
+            redirectAttributes.addFlashAttribute("error", "Требуется авторизация");
+            return "redirect:/web/auth/login";
         }
 
         try {
             UserDto currentUser = userService.getUserByEmail(principal.getName());
 
-            if (!userDto.getAvatarFile().isEmpty()) {
+            if (bindingResult.hasErrors()) {
+                model.addAttribute("user", currentUser);
+                return "user/edit";
+            }
+
+            if (userDto.getAvatarFile() != null && !userDto.getAvatarFile().isEmpty()) {
                 if (currentUser.getAvatar() != null) {
                     fileUtil.deleteAvatar(currentUser.getAvatar());
                 }
-
                 String newAvatar = fileUtil.saveAvatar(userDto.getAvatarFile());
                 userDto.setAvatar(newAvatar);
             } else {
@@ -94,8 +100,9 @@ public class UserController {
 
             userService.updateUser(currentUser.getId(), userDto);
             redirectAttributes.addFlashAttribute("success", "Профиль успешно обновлен");
+
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Ошибка при обновлении профиля: " + e.getMessage());
         }
 
         return "redirect:/web/user/edit";
