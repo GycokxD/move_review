@@ -25,6 +25,7 @@ public class User {
     private String phoneNumber;
     private String avatar;
     private boolean enabled;
+    private String resetPasswordToken;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

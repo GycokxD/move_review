@@ -13,4 +13,5 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     Optional<User> findByPhoneNumber(String phoneNumber);
     boolean existsByEmail(String email);
     List<User> findAllByNameContainingIgnoreCase(String name);
+    Optional<User> findByResetPasswordToken(String token);
 }

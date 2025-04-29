@@ -29,5 +29,6 @@
                 <p>Ещё нет аккаунта? <a href="/web/auth/register">Зарегистрироваться</a></p>
             </div>
         </form>
+        <a href="/web/auth/forgot_password">Забыли пароль?</a>
     </div>
 </@layout.layout>

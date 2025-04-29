@@ -1,18 +1,24 @@
 package kg.attractor.movie_review.controller.web;
 
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.UserDto;
 import kg.attractor.movie_review.exceptions.UserNotFoundException;
+import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.io.UnsupportedEncodingException;
 
 @Controller
 @RequestMapping("/web/auth")
@@ -81,5 +87,51 @@ public class AuthController {
             model.addAttribute("error", "Неверный email или пароль");
         }
         return "auth/login";
+    }
+
+    @GetMapping("/forgot_password")
+    public String showForgotPasswordForm() {
+        return "auth/forgot_password_form";
+    }
+
+    @PostMapping("/forgot_password")
+    public String processForgotPassword(HttpServletRequest request, Model model) {
+        try {
+            userService.makeResetPasswdLink(request);
+            model.addAttribute("message", "We have sent a reset password link to your email. Please check.");
+        } catch (UsernameNotFoundException | UnsupportedEncodingException ex) {
+            model.addAttribute("error", ex.getMessage());
+        } catch (MessagingException e) {
+            model.addAttribute("error", "Error while sending reset password link to your email.");
+        }
+        return "auth/forgot_password_form";
+    }
+
+    @GetMapping("/reset_password")
+    public String showResetPasswordForm(
+            @RequestParam String token,
+            Model model
+    ) {
+        try {
+            userService.getByResetPasswordToken(token);
+            model.addAttribute("token", token);
+        } catch (UsernameNotFoundException ex) {
+            model.addAttribute("error", "Invalid token");
+        }
+        return "auth/reset_password_form";
+    }
+
+    @PostMapping("/reset_password")
+    public String processResetPassword(HttpServletRequest request, Model model) {
+        String token = request.getParameter("token");
+        String password = request.getParameter("password");
+        try {
+            User user = userService.getByResetPasswordToken(token);
+            userService.updatePassword(user, password);
+            model.addAttribute("message", "You have successfully changed your password.");
+        } catch (UsernameNotFoundException ex) {
+            model.addAttribute("message", "Invalid Token");
+        }
+        return "auth/message";
     }
 }
