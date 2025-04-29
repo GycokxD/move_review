@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/web/vacancies")
@@ -112,7 +113,7 @@ public class VacancyController {
         UserDto currentUser = userService.getUserByEmail(authentication.getName());
         VacancyDto existingVacancy = vacancyService.getVacancyById(id);
 
-        if (existingVacancy.getAuthorId() != currentUser.getId()) {
+        if (!Objects.equals(existingVacancy.getAuthorId(), currentUser.getId())) {
             redirectAttributes.addFlashAttribute("error", "Нет прав на редактирование");
             return "redirect:/web/vacancies";
         }

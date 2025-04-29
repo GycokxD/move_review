@@ -16,6 +16,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Objects;
+
 @Controller
 @RequestMapping("/web/resumes")
 @RequiredArgsConstructor
@@ -107,7 +109,7 @@ public class ResumeController {
         UserDto currentUser = userService.getUserByEmail(authentication.getName());
         ResumeDto existingResume = resumeService.getResumeById(id);
 
-        if (existingResume.getApplicantId() != currentUser.getId()) {
+        if (!Objects.equals(existingResume.getApplicantId(), currentUser.getId())) {
             redirectAttributes.addFlashAttribute("error", "Нет прав на редактирование");
             return "redirect:/web/resumes";
         }
