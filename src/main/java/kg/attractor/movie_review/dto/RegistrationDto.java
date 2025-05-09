@@ -6,32 +6,30 @@ import lombok.Data;
 
 @Data
 public class RegistrationDto {
-    @NotBlank(message = "Name is required")
+    @NotBlank(message = "{NotEmpty}")
     private String name;
 
-    @NotBlank(message = "Surname is required")
+    @NotBlank(message = "{NotEmpty}")
     private String surname;
 
-    @NotNull(message = "Age is required")
-    @Min(value = 18, message = "Age must be at least 18")
+    @NotNull(message = "{NotEmpty}")
+    @Min(value = 18, message = "{Min.registration.age}")
     private Integer age;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email should be valid")
+    @NotBlank(message = "{NotEmpty}")
+    @Email(message = "{Email}")
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Pattern(
-            regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).+$",
-            message = "Пароль должен содержать минимум одну цифру, одну заглавную и одну строчную букву"
-    )
-    @Size(min = 8, message = "Пароль должен быть не менее 8 символов")
+    @NotBlank(message = "{NotEmpty}")
+    @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).+$",
+            message = "{Pattern.password}")
+    @Size(min = 8, message = "{Size.password}")
     private String password;
 
-    @NotBlank(message = "Phone number is required")
+    @NotBlank(message = "{NotEmpty}")
     private String phoneNumber;
 
-    @NotBlank(message = "Account type is required")
-    @Pattern(regexp = "EMPLOYER|APPLICANT", message = "Account type must be either EMPLOYER or APPLICANT")
+    @NotBlank(message = "{NotEmpty}")
+    @Pattern(regexp = "EMPLOYER|APPLICANT", message = "{Pattern.accountType}")
     private String accountType;
 }

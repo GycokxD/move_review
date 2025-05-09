@@ -17,37 +17,48 @@ import java.util.Set;
 public class UserDto {
     private Integer id;
 
-    @NotBlank(message = "Имя обязательно")
+    @NotBlank(message = "{NotEmpty}")
     private String name;
 
-    @NotBlank(message = "Фамилия обязательна")
+    @NotBlank(message = "{NotEmpty}")
     private String surname;
 
-    @NotNull(message = "Возраст обязателен")
-    @Positive(message = "Возраст должен быть положительным")
-    @Max(value = 100, message = "Возраст не может превышать 100 лет")
+    @NotNull(message = "{NotEmpty}")
+    @Positive(message = "{Positive.age}")
+    @Max(value = 100, message = "{Max.age}")
     private Integer age;
 
-    @NotBlank(message = "Email обязателен")
-    @Email(message = "Email должен быть корректным")
+    @NotBlank(message = "{NotEmpty}")
+    @Email(message = "{Email}")
     private String email;
 
-    @NotBlank
-    @Size(min = 4, max = 24, message = "Length must be >= 4 and <= 24")
-    @Pattern(regexp = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).+$", message = "Should contain at least one uppercase letter, one number")
+    @NotBlank(message = "{NotEmpty}")
+    @Size(min = 4, max = 24, message = "{Size.password}")
+    @Pattern(regexp = "^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).+$",
+            message = "{Pattern.password}")
     private String password;
 
-    @NotBlank(message = "Номер телефона обязателен")
+    @NotBlank(message = "{NotEmpty}")
     private String phoneNumber;
 
     private MultipartFile avatarFile;
 
     private String avatar = "";
 
-    @NotNull
+    @NotNull(message = "{NotEmpty}")
     private boolean enabled;
 
-    @NotNull
-    @NotEmpty
+    @NotNull(message = "{NotEmpty}")
+    @NotEmpty(message = "{NotEmpty}")
     private Set<Integer> roleId;
 }
+
+
+
+
+
+
+
+
+
+
