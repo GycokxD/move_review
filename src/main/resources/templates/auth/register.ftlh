@@ -1,7 +1,8 @@
+<#import "/spring.ftl" as spring>
 <#import "../layout.ftlh" as layout>
 <@layout.layout "Регистрация">
     <div class="card">
-        <h2 class="text-center mb-4">Регистрация нового аккаунта</h2>
+        <h2 class="text-center mb-4"><@spring.message "register.title"/></h2>
 
         <#if error??>
             <div class="alert alert-danger">${error}</div>
@@ -13,17 +14,17 @@
         <form action="/web/auth/register" method="post" enctype="multipart/form-data" class="registration-form">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <div class="form-group">
-                <label class="form-label">Тип аккаунта *</label>
+                <label class="form-label"><@spring.message "register.account_type"/></label>
                 <div class="radio-group">
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="accountType"
                                id="applicant" value="APPLICANT" required>
-                        <label class="form-check-label" for="applicant">Соискатель</label>
+                        <label class="form-check-label" for="applicant"><@spring.message "register.applicant"/></label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="radio" name="accountType"
                                id="employer" value="EMPLOYER">
-                        <label class="form-check-label" for="employer">Работодатель</label>
+                        <label class="form-check-label" for="employer"><@spring.message "register.employer"/></label>
                     </div>
                 </div>
                 <#if bindingResult?? && bindingResult.hasFieldErrors('accountType')>
@@ -36,7 +37,7 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="name" class="form-label">Имя *</label>
+                        <label for="name" class="form-label"><@spring.message "register.name"/></label>
                         <input type="text" id="name" name="name"
                                class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('name'))?then('is-invalid','')}"
                                value="${registrationDto.name!''}" required>
@@ -50,7 +51,7 @@
 
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="surname" class="form-label">Фамилия *</label>
+                        <label for="surname" class="form-label"><@spring.message "register.surname"/></label>
                         <input type="text" id="surname" name="surname"
                                class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('surname'))?then('is-invalid','')}"
                                value="${registrationDto.surname!''}" required>
@@ -66,7 +67,7 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="age" class="form-label">Возраст *</label>
+                        <label for="age" class="form-label"><@spring.message "register.age"/></label>
                         <input type="number" id="age" name="age" min="18" max="100"
                                class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('age'))?then('is-invalid','')}"
                                value="${registrationDto.age!''}" required>
@@ -80,7 +81,7 @@
 
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="phoneNumber" class="form-label">Телефон *</label>
+                        <label for="phoneNumber" class="form-label"><@spring.message "register.phone"/></label>
                         <input type="tel" id="phoneNumber" name="phoneNumber"
                                class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('phoneNumber'))?then('is-invalid','')}"
                                value="${registrationDto.phoneNumber!''}"
@@ -95,7 +96,7 @@
             </div>
 
             <div class="form-group">
-                <label for="email" class="form-label">Email *</label>
+                <label for="email" class="form-label"><@spring.message "register.email"/></label>
                 <input type="email" id="email" name="email"
                        class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('email'))?then('is-invalid','')}"
                        value="${registrationDto.email!''}" required>
@@ -107,7 +108,7 @@
             </div>
 
             <div class="form-group">
-                <label for="password" class="form-label">Пароль *</label>
+                <label for="password" class="form-label"><@spring.message "register.password"/></label>
                 <input type="password" id="password" name="password"
                        class="form-control ${(bindingResult?? && bindingResult.hasFieldErrors('password'))?then('is-invalid','')}"
                        required>
@@ -119,19 +120,19 @@
                     </div>
                 </#if>
                 <small class="form-text text-muted">
-                    Минимум 8 символов, должны содержать цифры, заглавные и строчные буквы
+                    <@spring.message "register.passsword.validation"/>
                 </small>
             </div>
 
             <div class="form-group mt-4">
                 <button type="submit" class="btn btn-primary btn-block">
-                    Зарегистрироваться
+                    <@spring.message "register.submit"/>
                 </button>
             </div>
 
             <div class="text-center mt-3">
-                <span>Уже есть аккаунт? </span>
-                <a href="/web/auth/login" class="link-primary">Войти</a>
+                <span><@spring.message "register.question"/></span>
+                <a href="/web/auth/login" class="link-primary"><@spring.message "register.link"/></a>
             </div>
         </form>
     </div>

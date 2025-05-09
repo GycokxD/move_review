@@ -1,7 +1,8 @@
+<#import "/spring.ftl" as spring>
 <#import "../layout.ftlh" as layout>
 <@layout.layout "Редактирование резюме">
     <div class="card">
-        <h2>Редактирование резюме</h2>
+        <h2><@spring.message "resume.correcting"/></h2>
 
         <#if errors??>
             <div class="alert alert-danger">
@@ -16,13 +17,13 @@
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 
             <div class="form-group">
-                <label for="name">Название:</label>
+                <label for="name"><@spring.message "resume.name"/></label>
                 <input type="text" id="name" name="name"
                        class="form-control" value="${resume.name!''}" required>
             </div>
 
             <div class="form-group">
-                <label for="categoryId">Категория:</label>
+                <label for="categoryId"><@spring.message "resume.category"/></label>
                 <select id="categoryId" name="categoryId" class="form-control" required>
                     <#list categories as category>
                         <option value="${category.id}"
@@ -34,51 +35,51 @@
             </div>
 
             <div class="form-group">
-                <label for="salary">Зарплата:</label>
+                <label for="salary"><@spring.message "resume.salary"/></label>
                 <input type="number" id="salary" name="salary"
                        class="form-control" value="${resume.salary!''}" required>
             </div>
 
-            <h3>Образование</h3>
+            <h3><@spring.message "resume.education"/></h3>
                         <div class="form-group">
                             <input type="text" name="education[0].institution"
-                                   class="form-control" placeholder="Учебное заведение"
+                                   class="form-control" placeholder="<@spring.message "resume.education.institution"/>"
                                    required value="${(resumeRequest.education[0].institution)!''}">
                         </div>
 
-                        <h3>Опыт работы</h3>
+                        <h3><@spring.message "resume.workExperience"/></h3>
                         <div class="form-group">
                             <input type="text" name="workExperience[0].companyName"
-                                   class="form-control" placeholder="Компания"
+                                   class="form-control" placeholder="<@spring.message "resume.workExperience.companyName"/>"
                                    required value="${(resumeRequest.workExperience[0].companyName)!''}">
                         </div>
                         <div class="form-group">
                             <input type="number" name="workExperience[0].years"
-                                   class="form-control" placeholder="Лет опыта"
+                                   class="form-control" placeholder="<@spring.message "resume.workExperience.years"/>"
                                    min="0" required
                                    value="${(resumeRequest.workExperience[0].years)!''}">
                         </div>
                         <div class="form-group">
                             <input type="text" name="workExperience[0].position"
-                                  class="form-control" placeholder="Должность"
+                                  class="form-control" placeholder="<@spring.message "resume.workExperience.position"/>"
                                   required value="${(resumeRequest.workExperience[0].position)!''}">
                         </div>
 
             <div class="form-group">
-                <label>Статус:</label>
+                <label><@spring.message "resume.status"/></label>
                 <div>
                     <label>
-                        <input type="checkbox" name="active" value="true" ${resume.active?then('checked','')}> Активно
+                        <input type="checkbox" name="active" value="true" ${resume.active?then('checked','')}><@spring.message "resume.active"/>
                     </label>
                     <label>
                         <input type="radio" name="active" value="false"
-                               ${(!resume.active)?then('checked','')}> Неактивно
+                               ${(!resume.active)?then('checked','')}> <@spring.message "resume.inactive"/>
                     </label>
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary">Сохранить</button>
-            <a href="/web/resumes" class="btn btn-secondary">Отмена</a>
+            <button type="submit" class="btn btn-primary"><@spring.message "resume.save"/></button>
+            <a href="/web/resumes" class="btn btn-secondary"><@spring.message "resume.cancel"/></a>
         </form>
     </div>
 </@layout.layout>
