@@ -178,7 +178,7 @@ public class VacancyServiceImpl implements VacancyService {
                 .salary(dto.getSalary())
                 .expFrom(dto.getExpFrom())
                 .expTo(dto.getExpTo())
-                .isActive(dto.getIsActive())
+                .isActive(true)
                 .author(author)
                 .createdDate(LocalDateTime.now())
                 .build();

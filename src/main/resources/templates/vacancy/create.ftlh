@@ -58,14 +58,6 @@
                 </div>
             </div>
 
-            <div class="form-group">
-                <label>
-                    <input type="checkbox" name="isActive" value="true"
-                           ${(vacancyDto.isActive?? && vacancyDto.isActive)?then('checked','')}>
-                    <@spring.message "vacancies.active"/>
-                </label>
-            </div>
-
             <button type="submit" class="btn btn-primary"><@spring.message "general.create"/></button>
         </form>
     </div>
