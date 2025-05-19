@@ -61,16 +61,16 @@ public class ResumeController {
     ) {
         model.addAttribute("categories", categoryService.getAllCategories());
 
-        if (request.getWorkExperience() == null || request.getWorkExperience().isEmpty()) {
-            bindingResult.rejectValue("workExperience", "empty.workExperience", "Добавьте опыт работы");
-        }
-
         if (request.getEducation() == null || request.getEducation().isEmpty()) {
-            bindingResult.rejectValue("education", "empty.education", "Добавьте образование");
+            bindingResult.rejectValue("education", "empty.education", "Добавьте хотя бы одно образование");
+        }
+        if (request.getWorkExperience() == null || request.getWorkExperience().isEmpty()) {
+            bindingResult.rejectValue("workExperience", "empty.workExperience", "Добавьте хотя бы один опыт работы");
         }
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("errors", bindingResult.getAllErrors());
+            model.addAttribute("resumeRequest", request);
             return "resume/create";
         }
 
@@ -78,11 +78,11 @@ public class ResumeController {
             UserDto user = userService.getUserByEmail(authentication.getName());
             resumeService.createResume(request, user.getId());
             redirectAttributes.addFlashAttribute("success", "Резюме успешно создано!");
+            return "redirect:/web/resumes";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/web/resumes/create";
         }
-
-        return "redirect:/web/resumes";
     }
 
     @GetMapping("/{id}/edit")

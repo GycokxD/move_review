@@ -41,9 +41,12 @@ public class AuthController {
     public String registerUser(
             @Valid @ModelAttribute("registrationDto") RegistrationDto registrationDto,
             BindingResult bindingResult,
+            Model model,
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
+            model.addAttribute("errors", bindingResult.getAllErrors());
+            model.addAttribute("registrationDto", registrationDto);
             return "auth/register";
         }
 

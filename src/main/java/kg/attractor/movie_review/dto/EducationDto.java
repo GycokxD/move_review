@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 public class EducationDto {
     private Integer id;
     private Integer resumeId;
-    @NotBlank
+    @NotBlank(message = "Название учреждения обязательно")
     private String institution;
     private String program;
     private LocalDateTime startDate;

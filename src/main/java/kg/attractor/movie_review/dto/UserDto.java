@@ -52,13 +52,3 @@ public class UserDto {
     @NotEmpty(message = "{NotEmpty}")
     private Set<Integer> roleId;
 }
-
-
-
-
-
-
-
-
-
-
