@@ -75,14 +75,15 @@ public class ResumeServiceImpl implements ResumeService {
     @Override
     public int createResume(ResumeRequest request, int applicantId) {
         validateWorkExperience(request.getWorkExperience());
+        validateEducation(request.getEducation());
 
         Category category = categoryService.getCategoryById(request.getCategoryId());
-                if(category == null) {
-                    throw new CategoryNotFoundException();
-                }
+        if (category == null) {
+            throw new CategoryNotFoundException();
+        }
 
         User applicant = userService.getUserEntityById(applicantId);
-        if(applicant == null) {
+        if (applicant == null) {
             throw new UserNotFoundException();
         }
 
@@ -126,7 +127,7 @@ public class ResumeServiceImpl implements ResumeService {
         }
 
         Category category = categoryService.getCategoryById(request.getCategoryId());
-        if(category == null) {
+        if (category == null) {
             throw new CategoryNotFoundException();
         }
 
@@ -191,11 +192,12 @@ public class ResumeServiceImpl implements ResumeService {
     private EducationDto convertEducationToDto(EducationInfo education) {
         return EducationDto.builder()
                 .id(education.getId())
+                .resumeId(education.getResume().getId())
                 .institution(education.getInstitution())
-                .program("Some program")
-                .degree("Some degree")
-                .startDate(LocalDateTime.now().minusYears(4))
-                .endDate(LocalDateTime.now())
+                .program(education.getProgram())
+                .degree(education.getDegree())
+                .startDate(education.getStartDate() != null ? education.getStartDate().toLocalDate() : null)
+                .endDate(education.getEndDate() != null ? education.getEndDate().toLocalDate() : null)
                 .build();
     }
 
@@ -208,10 +210,11 @@ public class ResumeServiceImpl implements ResumeService {
     private WorkExperienceDto convertWorkExperienceToDto(WorkExperienceInfo experience) {
         return WorkExperienceDto.builder()
                 .id(experience.getId())
+                .resumeId(experience.getResume().getId())
                 .companyName(experience.getCompanyName())
                 .position(experience.getPosition())
                 .years(experience.getYears())
-                .responsibilities("Some responsibilities")
+                .responsibilities(experience.getResponsibilities())
                 .build();
     }
 
@@ -231,10 +234,10 @@ public class ResumeServiceImpl implements ResumeService {
         return EducationInfo.builder()
                 .resume(resume)
                 .institution(dto.getInstitution())
-                .program("Какое то направление")
-                .degree("Что-то")
-                .startDate(LocalDateTime.now().minusYears(4))
-                .endDate(LocalDateTime.now())
+                .program(dto.getProgram())
+                .degree(dto.getDegree())
+                .startDate(dto.getStartDate() != null ? dto.getStartDate().atStartOfDay() : null)
+                .endDate(dto.getEndDate() != null ? dto.getEndDate().atStartOfDay() : null)
                 .build();
     }
 
@@ -244,7 +247,7 @@ public class ResumeServiceImpl implements ResumeService {
                 .companyName(dto.getCompanyName())
                 .position(dto.getPosition())
                 .years(dto.getYears())
-                .responsibilities("Some responsibilities")
+                .responsibilities(dto.getResponsibilities())
                 .build();
     }
 
@@ -259,6 +262,21 @@ public class ResumeServiceImpl implements ResumeService {
             }
             if (exp.getCompanyName() == null || exp.getCompanyName().isBlank()) {
                 throw new IllegalArgumentException("Company name is required");
+            }
+            if (exp.getPosition() == null || exp.getPosition().isBlank()) {
+                throw new IllegalArgumentException("Position is required");
+            }
+        });
+    }
+
+    private void validateEducation(List<EducationDto> education) {
+        if (education == null || education.isEmpty()) {
+            throw new IllegalArgumentException("Education cannot be empty");
+        }
+
+        education.forEach(edu -> {
+            if (edu.getInstitution() == null || edu.getInstitution().isBlank()) {
+                throw new IllegalArgumentException("Institution is required");
             }
         });
     }
