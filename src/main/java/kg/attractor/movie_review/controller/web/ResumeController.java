@@ -57,20 +57,39 @@ public class ResumeController {
             BindingResult bindingResult,
             Authentication authentication,
             Model model,
-            RedirectAttributes redirectAttributes
-    ) {
+            RedirectAttributes redirectAttributes) {
         model.addAttribute("categories", categoryService.getAllCategories());
+
+        if (request.getWorkExperience() == null || request.getWorkExperience().isEmpty()) {
+            bindingResult.rejectValue("workExperience", "empty.workExperience", "Добавьте хотя бы один опыт работы");
+        } else {
+            for (int i = 0; i < request.getWorkExperience().size(); i++) {
+                var exp = request.getWorkExperience().get(i);
+                if (exp.getCompanyName() == null || exp.getCompanyName().isBlank()) {
+                    bindingResult.rejectValue("workExperience[" + i + "].companyName", "empty.companyName", "Название компании обязательно");
+                }
+                if (exp.getPosition() == null || exp.getPosition().isBlank()) {
+                    bindingResult.rejectValue("workExperience[" + i + "].position", "empty.position", "Должность обязательна");
+                }
+                if (exp.getYears() == null || exp.getYears() < 0) {
+                    bindingResult.rejectValue("workExperience[" + i + "].years", "invalid.years", "Годы опыта должны быть положительными");
+                }
+            }
+        }
 
         if (request.getEducation() == null || request.getEducation().isEmpty()) {
             bindingResult.rejectValue("education", "empty.education", "Добавьте хотя бы одно образование");
-        }
-        if (request.getWorkExperience() == null || request.getWorkExperience().isEmpty()) {
-            bindingResult.rejectValue("workExperience", "empty.workExperience", "Добавьте хотя бы один опыт работы");
+        } else {
+            for (int i = 0; i < request.getEducation().size(); i++) {
+                var edu = request.getEducation().get(i);
+                if (edu.getInstitution() == null || edu.getInstitution().isBlank()) {
+                    bindingResult.rejectValue("education[" + i + "].institution", "empty.institution", "Учебное заведение обязательно");
+                }
+            }
         }
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("errors", bindingResult.getAllErrors());
-            model.addAttribute("resumeRequest", request);
             return "resume/create";
         }
 
@@ -78,11 +97,11 @@ public class ResumeController {
             UserDto user = userService.getUserByEmail(authentication.getName());
             resumeService.createResume(request, user.getId());
             redirectAttributes.addFlashAttribute("success", "Резюме успешно создано!");
-            return "redirect:/web/resumes";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/web/resumes/create";
         }
+
+        return "redirect:/web/user/profile";
     }
 
     @GetMapping("/{id}/edit")

@@ -45,8 +45,10 @@ public class VacancyController {
         }
 
         model.addAttribute("vacancies", vacancyService.getVacancies(page, pageSize));
-        model.addAttribute("userType",
-                userService.determineUserType(userService.getUserByEmail(authentication.getName()).getId()));
+        String userType = authentication != null
+                ? userService.determineUserType(userService.getUserByEmail(authentication.getName()).getId())
+                : "GUEST";
+        model.addAttribute("userType", userType);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", vacancyService.countTotalPages(pageSize));
         model.addAttribute("sort", sort);
