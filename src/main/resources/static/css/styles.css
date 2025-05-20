@@ -303,3 +303,106 @@ body {
     margin-bottom: 1rem;
     border-radius: 0.25rem;
 }
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Roboto', sans-serif;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #6e8efb 0%, #a777e3 100%);
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('https://www.transparenttextures.com/patterns/subtle-stripes.png');
+    opacity: 0.1;
+}
+
+.hero-card {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease;
+}
+
+.hero-card:hover {
+    transform: translateY(-5px);
+}
+
+.text-primary {
+    color: #6e8efb !important;
+}
+
+.btn-primary {
+    background-color: #6e8efb;
+    border-color: #6e8efb;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: #5a78e4;
+    border-color: #5a78e4;
+    transform: scale(1.05);
+}
+
+.btn-outline-primary {
+    color: #6e8efb;
+    border-color: #6e8efb;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-outline-primary:hover {
+    background-color: #6e8efb;
+    color: white;
+    transform: scale(1.05);
+}
+
+.features-section {
+    background-color: #fff;
+}
+
+.feature-card {
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.feature-card i {
+    color: #6e8efb;
+}
+
+.display-4 {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.lead {
+    font-size: 1.2rem;
+}
+
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+
+    .lead {
+        font-size: 1rem;
+    }
+}

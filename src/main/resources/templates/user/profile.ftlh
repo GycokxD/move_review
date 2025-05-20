@@ -18,6 +18,7 @@
             <p><@spring.message "profile.phone"/>${user.phoneNumber!""}</p>
         </div>
             <a href="/web/user/edit" class="btn btn-primary w-30"><@spring.message "profile.edit.button"/></a>
+        <dl></dl>
 
         <#if userType == "APPLICANT">
             <div class="actions">
