@@ -29,9 +29,7 @@ public class ResumeRequest {
     @NotNull(message = "Статус активности обязателен")
     private boolean active;
 
-    @Valid
     private List<WorkExperienceDto> workExperience;
 
-    @Valid
     private List<EducationDto> education;
 }
