@@ -41,7 +41,6 @@ public class VacancyDto {
     @PositiveOrZero(message = "Опыт должен быть положительным")
     private Integer expTo;
 
-    @NotNull(message = "Статус активности обязателен")
     private Boolean isActive;
 
     @Positive(message = "Неверный ID автора")

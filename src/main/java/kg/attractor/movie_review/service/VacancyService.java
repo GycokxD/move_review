@@ -1,5 +1,6 @@
 package kg.attractor.movie_review.service;
 
+import jakarta.transaction.Transactional;
 import kg.attractor.movie_review.dto.VacancyDto;
 import kg.attractor.movie_review.model.Vacancy;
 
@@ -37,4 +38,7 @@ public interface VacancyService {
     Vacancy getVacancyEntityById(int id);
 
     List<Vacancy> getVacancyEntitiesByAuthor(int authorId);
+
+    @Transactional
+    List<VacancyDto> filterVacancies(Integer page, Integer pageSize, String sort, Integer categoryId, Integer salary, Integer expFrom, Integer expTo);
 }

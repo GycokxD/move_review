@@ -31,20 +31,19 @@ public class VacancyController {
     public String listVacancies(
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "date") String sort,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(required = false) Integer salary,
+            @RequestParam(required = false) Integer expFrom,
+            @RequestParam(required = false) Integer expTo,
             Model model,
             Authentication authentication) {
 
         int pageSize = 10;
         page = vacancyService.checkPage(page, pageSize);
 
-        List<VacancyDto> vacancies;
-        if ("responses".equals(sort)) {
-            vacancies = vacancyService.getVacanciesSortedByResponses(page, pageSize);
-        } else {
-            vacancies = vacancyService.getVacanciesSortedByDate(page, pageSize);
-        }
+        List<VacancyDto> vacancies = vacancyService.filterVacancies(page, pageSize, sort, categoryId, salary, expFrom, expTo);
 
-        model.addAttribute("vacancies", vacancyService.getVacancies(page, pageSize));
+        model.addAttribute("vacancies", vacancies);
         String userType = authentication != null
                 ? userService.determineUserType(userService.getUserByEmail(authentication.getName()).getId())
                 : "GUEST";
@@ -52,6 +51,11 @@ public class VacancyController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", vacancyService.countTotalPages(pageSize));
         model.addAttribute("sort", sort);
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("salary", salary);
+        model.addAttribute("expFrom", expFrom);
+        model.addAttribute("expTo", expTo);
+        model.addAttribute("categories", categoryService.getAllCategories());
 
         return "vacancy/list";
     }

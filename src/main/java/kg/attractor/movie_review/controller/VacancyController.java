@@ -71,4 +71,15 @@ public class VacancyController {
     public List<VacancyDto> getVacanciesByUserId(@PathVariable Integer userId) {
         return vacancyService.getVacanciesByUserId(userId);
     }
+
+    @GetMapping("/filter")
+    public List<VacancyDto> filterVacancies(
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "date") String sort,
+            @RequestParam(required = false) Integer categoryId,
+            @RequestParam(required = false) Integer salary,
+            @RequestParam(required = false) Integer expFrom,
+            @RequestParam(required = false) Integer expTo) {
+        return vacancyService.filterVacancies(page, 10, sort, categoryId, salary, expFrom, expTo);
+    }
 }

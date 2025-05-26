@@ -3,6 +3,7 @@ package kg.attractor.movie_review.repositories;
 import kg.attractor.movie_review.model.Category;
 import kg.attractor.movie_review.model.User;
 import kg.attractor.movie_review.model.Vacancy;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,4 +26,16 @@ public interface VacancyRepository extends JpaRepository<Vacancy, Integer> {
             "JOIN r.applicant a " +
             "WHERE a.id = :userId")
     List<Vacancy> findVacanciesByRespondedUser(@Param("userId") int userId);
+
+    @Query("SELECT v FROM Vacancy v WHERE " +
+            "(:categoryId IS NULL OR v.category.id = :categoryId) AND " +
+            "(:salary IS NULL OR v.salary >= :salary) AND " +
+            "(:expFrom IS NULL OR v.expFrom >= :expFrom) AND " +
+            "(:expTo IS NULL OR v.expTo <= :expTo)")
+    List<Vacancy> findByFilters(
+            @Param("categoryId") Integer categoryId,
+            @Param("salary") Integer salary,
+            @Param("expFrom") Integer expFrom,
+            @Param("expTo") Integer expTo,
+            Pageable pageable);
 }

@@ -240,4 +240,23 @@ public class VacancyServiceImpl implements VacancyService {
         User author = userService.getUserEntityById(authorId);
         return vacancyRepository.findAllByAuthor(author);
     }
+
+    @Transactional
+    @Override
+    public List<VacancyDto> filterVacancies(Integer page, Integer pageSize, String sort, Integer categoryId, Integer salary, Integer expFrom, Integer expTo) {
+        Pageable pageable = "responses".equals(sort) ?
+                PageRequest.of(page - 1, pageSize, Sort.by("respondedApplicants.size").descending()) :
+                PageRequest.of(page - 1, pageSize, Sort.by("createdDate").descending());
+
+        List<Vacancy> vacancies;
+        if (categoryId != null || salary != null || expFrom != null || expTo != null) {
+            vacancies = vacancyRepository.findByFilters(categoryId, salary, expFrom, expTo, pageable);
+        } else {
+            vacancies = vacancyRepository.findAll(pageable).getContent();
+        }
+
+        return vacancies.stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
 }
