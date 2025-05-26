@@ -11,6 +11,14 @@
             <div class="alert alert-success">${success}</div>
         </#if>
 
+        <#if bindingResult??>
+            <div class="alert alert-danger">
+                <#list bindingResult.allErrors as error>
+                    <div>${error.defaultMessage}</div>
+                </#list>
+            </div>
+        </#if>
+
         <form action="/web/auth/register" method="post" enctype="multipart/form-data" class="registration-form">
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
             <div class="form-group">
