@@ -23,18 +23,18 @@ spring:
         format_sql: true
         show_sql: false
 
-#+++++++++++++++++++MailConfig
-  mail:
-    host: smtp.gmail.com
-    username: denistronin30@gmail.com
-    password: ysvb wwwb obxy weqp
-    port: 587
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
+##+++++++++++++++++++MailConfig
+#  mail:
+#    host: smtp.gmail.com
+#    username:
+#    password:
+#    port: 587
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
 
 
 logging:
