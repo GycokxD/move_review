@@ -40,6 +40,5 @@ public interface UserService{
     User getByResetPasswordToken(String token);
 
     void updatePassword(User user, String newPassword);
-
-    void makeResetPasswdLink(HttpServletRequest request) throws UsernameNotFoundException, MessagingException, UnsupportedEncodingException;
+    String generateResetToken(String email);
 }

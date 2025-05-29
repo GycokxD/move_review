@@ -1,7 +1,5 @@
 package kg.attractor.movie_review.service.impl;
 
-import jakarta.mail.MessagingException;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import kg.attractor.movie_review.dto.RegistrationDto;
 import kg.attractor.movie_review.dto.UserDto;
@@ -15,7 +13,6 @@ import kg.attractor.movie_review.repositories.UserRepository;
 import kg.attractor.movie_review.service.ResumeService;
 import kg.attractor.movie_review.service.UserService;
 import kg.attractor.movie_review.service.VacancyService;
-import kg.attractor.movie_review.util.CommonUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
@@ -25,7 +22,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.io.UnsupportedEncodingException;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -38,7 +34,6 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
 
     @Lazy
     @Autowired
@@ -196,11 +191,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void makeResetPasswdLink(HttpServletRequest request) throws UsernameNotFoundException, MessagingException, UnsupportedEncodingException {
-        String email = request.getParameter("email");
-        String token = UUID.randomUUID().toString();
-        updateResetPasswordToken(token, email);
-        String resetPasswordLnk = CommonUtils.getSiteUrl(request) + "/web/auth/resetPassword?token=" + token;
-        emailService.sendEmail(email, resetPasswordLnk);
+    public String generateResetToken(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        String token = UUID.randomUUID().toString().substring(0, 8);
+        user.setResetPasswordToken(token);
+        userRepository.save(user);
+
+        return token;
     }
 }
