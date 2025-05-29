@@ -98,43 +98,46 @@ public class AuthController {
     }
 
     @PostMapping("/forgot_password")
-    public String processForgotPassword(HttpServletRequest request, Model model) {
+    public String processForgotPassword(
+            @RequestParam String email,
+            Model model) {
+
         try {
-            userService.makeResetPasswdLink(request);
-            model.addAttribute("message", "We have sent a reset password link to your email. Please check.");
-        } catch (UsernameNotFoundException | UnsupportedEncodingException ex) {
-            model.addAttribute("error", ex.getMessage());
-        } catch (MessagingException e) {
-            model.addAttribute("error", "Error while sending reset password link to your email.");
+            String token = userService.generateResetToken(email);
+            model.addAttribute("generatedToken", token);
+            model.addAttribute("email", email);
+            return "auth/token_display";
+        } catch (UsernameNotFoundException ex) {
+            model.addAttribute("error", "Пользователь с таким email не найден");
+            return "auth/forgot_password_form";
         }
-        return "auth/forgot_password_form";
     }
 
     @GetMapping("/reset_password")
-    public String showResetPasswordForm(
-            @RequestParam String token,
-            Model model
-    ) {
-        try {
-            userService.getByResetPasswordToken(token);
-            model.addAttribute("token", token);
-        } catch (UsernameNotFoundException ex) {
-            model.addAttribute("error", "Invalid token");
-        }
+    public String showResetPasswordForm() {
         return "auth/reset_password_form";
     }
 
     @PostMapping("/reset_password")
-    public String processResetPassword(HttpServletRequest request, Model model) {
-        String token = request.getParameter("token");
-        String password = request.getParameter("password");
+    public String processResetPassword(
+            @RequestParam String token,
+            @RequestParam String password,
+            @RequestParam String email,
+            Model model) {
+
         try {
             User user = userService.getByResetPasswordToken(token);
+            if (!user.getEmail().equals(email)) {
+                model.addAttribute("error", "Неверный email");
+                return "auth/reset_password_form";
+            }
+
             userService.updatePassword(user, password);
-            model.addAttribute("message", "You have successfully changed your password.");
+            model.addAttribute("message", "Пароль успешно изменен!");
+            return "auth/message";
         } catch (UsernameNotFoundException ex) {
-            model.addAttribute("message", "Invalid Token");
+            model.addAttribute("error", "Неверный токен");
+            return "auth/reset_password_form";
         }
-        return "auth/message";
     }
 }
