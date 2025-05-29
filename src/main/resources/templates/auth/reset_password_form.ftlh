@@ -1,25 +1,42 @@
 <#import "/spring.ftl" as spring>
 <#import "../layout.ftlh" as main>
-<@maim.layout>
-    <div class="alert alert-danger">
-        <h2><@spring.message "reset.title"/></h2>
-        <#if error??>
-            <b class="text-danger">${error}</b>
-        </#if>
-    </div>
+<@main.layout>
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2><@spring.message "reset.title"/></h2>
+            </div>
+            <div class="card-body">
+                <#if error??>
+                    <div class="alert alert-danger">${error}</div>
+                </#if>
 
-    <div class="card">
                 <form action="/web/auth/reset_password" method="post">
-                    <#if _csrf??>
-                        <input type="hidden" name="${(_csrf.parameterName)!'csrf-param-name'}"
-                               value="${(_csrf.token)!'csrf-token'}"/>
-                    </#if>
-                    <input type="hidden" name="token" value="${token!}">
-                    <input type="password" name="password" class="form-control"
-                           placeholder="<@spring.message "reset.password.placeholder"/>" required autofocus/>
-                    <p class="text-center">
-                        <button type="submit" class="btn btn-primary"><@spring.message "reset.submit"/></button>
-                    </p>
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+
+                    <div class="form-group mb-3">
+                        <label><@spring.message "reset.token"/></label>
+                        <input type="text" name="token" class="form-control form-control-lg"
+                               placeholder="Введите полученный токен" required>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label><@spring.message "reset.email"/></label>
+                        <input type="email" name="email" class="form-control form-control-lg"
+                               placeholder="Ваш email" required>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label><@spring.message "reset.password"/></label>
+                        <input type="password" name="password" class="form-control form-control-lg"
+                               placeholder="Новый пароль" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <@spring.message "reset.submit"/>
+                    </button>
                 </form>
+            </div>
+        </div>
     </div>
-</@maim.layout>
+</@main.layout>
